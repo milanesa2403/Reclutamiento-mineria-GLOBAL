@@ -43,6 +43,14 @@ data "archive_file" "procesar_cv" {
   type        = "zip"
   source_dir  = "${path.module}/../lambdas/procesar_cv"
   output_path = "${path.module}/.build/procesar_cv.zip"
+  excludes    = [".gitignore", "requirements.txt"]
+
+  lifecycle {
+    precondition {
+      condition     = fileexists("${path.module}/../lambdas/procesar_cv/pg8000/__init__.py")
+      error_message = "Faltan las librerias de la Lambda. Corre: python -m pip install --no-compile -r iac/lambdas/procesar_cv/requirements.txt --target iac/lambdas/procesar_cv"
+    }
+  }
 }
 
 resource "aws_cloudwatch_log_group" "lambda" {
