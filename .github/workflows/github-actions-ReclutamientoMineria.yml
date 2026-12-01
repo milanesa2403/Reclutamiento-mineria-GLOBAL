@@ -15,6 +15,13 @@ on:
 permissions:
     contents: read
 
+env:
+    TF_VARS: >-
+        -var=aws_region=${{vars.AWS_REGION}}
+        -var=dominio=${{vars.DOMINIO}}
+        -var=certificados_validados=${{vars.CERTIFICADOS_VALIDADOS || 'false'}}
+        -var=restaurar_bd=${{vars.RESTAURAR_BD || 'false'}}
+
 jobs:
     Probar-Backend:
         runs-on: ubuntu-latest
@@ -62,17 +69,25 @@ jobs:
             - run: terraform -chdir=iac/terraform fmt -check -recursive
             - run: terraform -chdir=iac/terraform init -backend=false
             - run: terraform -chdir=iac/terraform validate
+            - run: pipx install ansible-core && ansible-galaxy collection install -r iac/ansible/requirements.yml
+            - run: ansible-playbook --syntax-check -i localhost, iac/ansible/desplegar.yml
+              working-directory: .
 
-    Publicar-en-AWS:
+    Publicar-Infraestructura:
         runs-on: ubuntu-latest
-        needs: Validar-Infraestructura
+        needs: [Probar-Backend, Construir-Frontend, Validar-Infraestructura]
         if: github.event_name == 'push' && github.ref == 'refs/heads/development'
         environment: dev
         permissions:
             contents: read
             id-token: write
         outputs:
-            web_url: ${{steps.salida.outputs.web_url}}
+            frontend_url: ${{steps.salida.outputs.frontend_url}}
+            frontend_bucket: ${{steps.salida.outputs.frontend_bucket}}
+            cloudfront_id: ${{steps.salida.outputs.cloudfront_id}}
+            ecr_repository_url: ${{steps.salida.outputs.ecr_repository_url}}
+            imagen_parametro: ${{steps.salida.outputs.imagen_parametro}}
+            ansible_bucket: ${{steps.salida.outputs.ansible_bucket}}
         steps:
             - uses: actions/checkout@v4
             - uses: aws-actions/configure-aws-credentials@v4
@@ -84,20 +99,51 @@ jobs:
                   terraform_version: 1.10.5
                   terraform_wrapper: false
             - run: terraform -chdir=iac/terraform init -backend-config="bucket=${{vars.TF_STATE_BUCKET}}" -backend-config="region=${{vars.AWS_REGION}}"
-            - run: terraform -chdir=iac/terraform plan -input=false -var="aws_region=${{vars.AWS_REGION}}" -out=tfplan
+            - run: terraform -chdir=iac/terraform plan -input=false $TF_VARS -out=tfplan
             - run: terraform -chdir=iac/terraform apply -input=false -auto-approve tfplan
             - id: salida
-              run: echo "web_url=$(terraform -chdir=iac/terraform output -json | jq -r '.web_url.value // empty')" >> "$GITHUB_OUTPUT"
+              run: |
+                  terraform -chdir=iac/terraform output -json > salidas.json
+                  for clave in frontend_url frontend_bucket cloudfront_id ecr_repository_url imagen_parametro ansible_bucket; do
+                      echo "$clave=$(jq -r ".$clave.value // empty" salidas.json)" >> "$GITHUB_OUTPUT"
+                  done
+            - name: Registros DNS que se deben crear en FreeDNS
+              run: |
+                  jq '{validacion: .dns_registros_validacion.value, sitio: .dns_registros_sitio.value}' salidas.json
+
+    Publicar-Backend:
+        runs-on: ubuntu-latest
+        needs: Publicar-Infraestructura
+        environment: dev
+        permissions:
+            contents: read
+            id-token: write
+        steps:
+            - uses: actions/checkout@v4
+            - uses: aws-actions/configure-aws-credentials@v4
+              with:
+                  role-to-assume: ${{vars.AWS_ROLE_ARN}}
+                  aws-region: ${{vars.AWS_REGION}}
+            - uses: aws-actions/amazon-ecr-login@v2
+            - name: Construir y subir la imagen a ECR
+              env:
+                  REPOSITORIO: ${{needs.Publicar-Infraestructura.outputs.ecr_repository_url}}
+              run: |
+                  docker build -t "$REPOSITORIO:${{github.sha}}" backend
+                  docker push "$REPOSITORIO:${{github.sha}}"
+            - name: Registrar la nueva version de la imagen
+              run: aws ssm put-parameter --name "${{needs.Publicar-Infraestructura.outputs.imagen_parametro}}" --value "${{github.sha}}" --type String --overwrite
 
     Comprobar-Publicacion:
         runs-on: ubuntu-latest
-        needs: Publicar-en-AWS
-        if: needs.Publicar-en-AWS.outputs.web_url != ''
+        needs: [Publicar-Infraestructura]
+        env:
+            URL: ${{needs.Publicar-Infraestructura.outputs.frontend_url}}
         steps:
-            - run: echo "Se comprueba que la pagina responda en ${{needs.Publicar-en-AWS.outputs.web_url}}"
+            - run: echo "Se comprueba que la pagina y la API respondan en $URL"
             - run: |
                   for i in $(seq 1 20); do
-                      if curl -fsS --max-time 5 "${{needs.Publicar-en-AWS.outputs.web_url}}"; then exit 0; fi
+                      if curl -fsS --max-time 5 "$URL" > /dev/null && curl -fsS --max-time 5 "$URL/api/health"; then exit 0; fi
                       echo "Intento $i: todavia no responde, esperando 15 segundos"
                       sleep 15
                   done
