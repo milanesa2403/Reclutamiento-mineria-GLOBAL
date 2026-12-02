@@ -167,3 +167,15 @@ jobs:
                       sleep 15
                   done
                   exit 1
+
+    Pruebas-de-Carga:
+        runs-on: ubuntu-latest
+        needs: [Publicar-Infraestructura, Comprobar-Publicacion]
+        steps:
+            - uses: actions/checkout@v4
+            - uses: grafana/setup-k6-action@v1
+            - uses: grafana/run-k6-action@v1
+              env:
+                  BASE_URL: ${{needs.Publicar-Infraestructura.outputs.frontend_url}}
+              with:
+                  path: pruebas/k6/carga.js
