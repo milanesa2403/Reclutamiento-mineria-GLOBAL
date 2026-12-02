@@ -74,6 +74,17 @@
       "Resource": "*"
     },
     {
+      "Sid": "CertificadosCloudFront",
+      "Effect": "Allow",
+      "Action": "acm:*",
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "us-east-1"
+        }
+      }
+    },
+    {
       "Sid": "Lectura",
       "Effect": "Allow",
       "Action": [
