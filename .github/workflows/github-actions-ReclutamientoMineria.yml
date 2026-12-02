@@ -134,9 +134,28 @@ jobs:
             - name: Registrar la nueva version de la imagen
               run: aws ssm put-parameter --name "${{needs.Publicar-Infraestructura.outputs.imagen_parametro}}" --value "${{github.sha}}" --type String --overwrite
 
+    Publicar-Frontend:
+        runs-on: ubuntu-latest
+        needs: Publicar-Infraestructura
+        environment: dev
+        permissions:
+            contents: read
+            id-token: write
+        steps:
+            - uses: actions/download-artifact@v4
+              with:
+                  name: frontend-dist
+                  path: dist
+            - uses: aws-actions/configure-aws-credentials@v4
+              with:
+                  role-to-assume: ${{vars.AWS_ROLE_ARN}}
+                  aws-region: ${{vars.AWS_REGION}}
+            - run: aws s3 sync dist "s3://${{needs.Publicar-Infraestructura.outputs.frontend_bucket}}" --delete --sse aws:kms
+            - run: aws cloudfront create-invalidation --distribution-id "${{needs.Publicar-Infraestructura.outputs.cloudfront_id}}" --paths "/*"
+
     Comprobar-Publicacion:
         runs-on: ubuntu-latest
-        needs: [Publicar-Infraestructura]
+        needs: [Publicar-Infraestructura, Publicar-Frontend]
         env:
             URL: ${{needs.Publicar-Infraestructura.outputs.frontend_url}}
         steps:
