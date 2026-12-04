@@ -70,6 +70,12 @@ resource "aws_iam_role_policy" "web" {
         Resource = [aws_ssm_parameter.jwt.arn, aws_ssm_parameter.imagen_backend.arn]
       },
       {
+        Sid      = "EnviarCv"
+        Effect   = "Allow"
+        Action   = "sqs:SendMessage"
+        Resource = aws_sqs_queue.cola_cv.arn
+      },
+      {
         Sid      = "ArchivosAnsible"
         Effect   = "Allow"
         Action   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
