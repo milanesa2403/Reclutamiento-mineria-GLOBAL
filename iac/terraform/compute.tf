@@ -70,6 +70,12 @@ resource "aws_iam_role_policy" "web" {
         Resource = [aws_ssm_parameter.jwt.arn, aws_ssm_parameter.imagen_backend.arn]
       },
       {
+        Sid      = "ArchivosAnsible"
+        Effect   = "Allow"
+        Action   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
+        Resource = "${aws_s3_bucket.ansible.arn}/*"
+      },
+      {
         Sid      = "Cifrado"
         Effect   = "Allow"
         Action   = ["kms:Decrypt", "kms:GenerateDataKey"]

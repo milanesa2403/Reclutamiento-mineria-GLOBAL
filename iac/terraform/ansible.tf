@@ -90,3 +90,7 @@ resource "aws_s3_bucket_notification" "ansible" {
   bucket      = aws_s3_bucket.ansible.id
   eventbridge = true
 }
+
+output "ansible_bucket" {
+  value = aws_s3_bucket.ansible.id
+}
