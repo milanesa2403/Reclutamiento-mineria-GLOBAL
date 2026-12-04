@@ -1,4 +1,6 @@
 resource "aws_s3_bucket" "ansible" {
+  #checkov:skip=CKV_AWS_145:Solo guarda archivos temporales de Ansible que se borran en un dia; se cifran con la llave de S3
+  #checkov:skip=CKV_AWS_144:Archivos temporales de un dia; no necesitan copia en otra region
   bucket        = "${local.name}-ansible-${local.account_id}"
   force_destroy = true
 }
