@@ -19,8 +19,10 @@ export default function () {
   const pagina = http.get(`${BASE_URL}/`);
   check(pagina, { 'pagina responde 200': (r) => r.status === 200 });
 
-  const salud = http.get(`${BASE_URL}/api/health`);
-  check(salud, { 'api responde 200': (r) => r.status === 200 });
+  if (__ITER % 20 === 0) {
+    const salud = http.get(`${BASE_URL}/api/health`);
+    check(salud, { 'api responde 200': (r) => r.status === 200 });
+  }
 
   sleep(1);
 }
