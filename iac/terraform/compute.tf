@@ -42,7 +42,7 @@ resource "aws_iam_role_policy" "web" {
       {
         Sid      = "CvsEnS3"
         Effect   = "Allow"
-        Action   = ["s3:PutObject", "s3:GetObject"]
+        Action   = ["s3:PutObject", "s3:GetObject", "s3:DeleteObject"]
         Resource = "${aws_s3_bucket.cvs.arn}/cvs/*"
       },
       {
@@ -50,6 +50,30 @@ resource "aws_iam_role_policy" "web" {
         Effect   = "Allow"
         Action   = "secretsmanager:GetSecretValue"
         Resource = aws_db_instance.main.master_user_secret[0].secret_arn
+      },
+      {
+        Sid      = "TokenEcr"
+        Effect   = "Allow"
+        Action   = "ecr:GetAuthorizationToken"
+        Resource = "*"
+      },
+      {
+        Sid      = "ImagenBackend"
+        Effect   = "Allow"
+        Action   = ["ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer", "ecr:BatchCheckLayerAvailability"]
+        Resource = aws_ecr_repository.backend.arn
+      },
+      {
+        Sid      = "ParametrosBackend"
+        Effect   = "Allow"
+        Action   = "ssm:GetParameter"
+        Resource = [aws_ssm_parameter.jwt.arn, aws_ssm_parameter.imagen_backend.arn]
+      },
+      {
+        Sid      = "ArchivosAnsible"
+        Effect   = "Allow"
+        Action   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
+        Resource = "${aws_s3_bucket.ansible.arn}/*"
       },
       {
         Sid      = "Cifrado"
@@ -106,8 +130,19 @@ resource "aws_launch_template" "web" {
   }
 
   user_data = base64encode(templatefile("${path.module}/templates/user_data.sh.tftpl", {
-    region    = var.aws_region
-    log_group = aws_cloudwatch_log_group.web.name
+    region            = var.aws_region
+    log_group         = aws_cloudwatch_log_group.web.name
+    ecr_registry      = split("/", aws_ecr_repository.backend.repository_url)[0]
+    ecr_repository    = aws_ecr_repository.backend.repository_url
+    image_parameter   = aws_ssm_parameter.imagen_backend.name
+    db_host           = aws_db_instance.main.address
+    db_name           = aws_db_instance.main.db_name
+    db_secret_arn     = aws_db_instance.main.master_user_secret[0].secret_arn
+    jwt_parameter     = aws_ssm_parameter.jwt.name
+    cvs_bucket        = aws_s3_bucket.cvs.id
+    cognito_issuer    = "https://cognito-idp.${var.aws_region}.amazonaws.com/${aws_cognito_user_pool.main.id}"
+    cognito_client_id = aws_cognito_user_pool_client.frontend.id
+    frontend_url      = "https://${aws_cloudfront_distribution.frontend.domain_name}"
   }))
 
   tag_specifications {
