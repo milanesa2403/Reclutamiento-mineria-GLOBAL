@@ -1,0 +1,66 @@
+name: Restaurar Base de Datos en Zona B
+
+run-name: ${{github.actor}} ejecuta la ${{github.event.inputs.accion}} de la base de datos
+on:
+    workflow_dispatch:
+        inputs:
+            accion:
+                description: 'restaurar crea la base en la zona B desde el ultimo respaldo; volver regresa a la base principal'
+                required: true
+                type: choice
+                options:
+                    - restaurar
+                    - volver
+
+permissions:
+    contents: read
+    id-token: write
+
+jobs:
+    Cambiar-Base-de-Datos:
+        if: github.ref == 'refs/heads/development'
+        runs-on: ubuntu-latest
+        environment: dev
+        env:
+            RESTAURAR: ${{github.event.inputs.accion == 'restaurar'}}
+        steps:
+            - name: Comprobar la variable RESTAURAR_BD del repositorio
+              run: |
+                  if [ "${{vars.RESTAURAR_BD || 'false'}}" != "$RESTAURAR" ]; then
+                      echo "Primero cambie la variable RESTAURAR_BD del repositorio a $RESTAURAR para que el pipeline normal no deshaga el cambio"
+                      exit 1
+                  fi
+
+            - uses: actions/checkout@v4
+
+            - uses: aws-actions/configure-aws-credentials@v4
+              with:
+                  role-to-assume: ${{vars.AWS_ROLE_ARN}}
+                  aws-region: ${{vars.AWS_REGION}}
+
+            - uses: hashicorp/setup-terraform@v3
+              with:
+                  terraform_version: 1.10.5
+                  terraform_wrapper: false
+
+            - run: terraform -chdir=iac/terraform init -backend-config="bucket=${{vars.TF_STATE_BUCKET}}" -backend-config="region=${{vars.AWS_REGION}}"
+            - run: >-
+                  terraform -chdir=iac/terraform apply -input=false -auto-approve
+                  -var=aws_region=${{vars.AWS_REGION}}
+                  -var=restaurar_bd=$RESTAURAR
+            - name: Base de datos en uso
+              run: terraform -chdir=iac/terraform output -raw rds_activa
+
+            - name: Esperar el reemplazo de las instancias EC2
+              run: |
+                  ASG=$(terraform -chdir=iac/terraform output -raw asg_name)
+                  for i in $(seq 1 60); do
+                      ESTADO=$(aws autoscaling describe-instance-refreshes --auto-scaling-group-name "$ASG" --max-records 1 --query 'InstanceRefreshes[0].Status' --output text)
+                      echo "Intento $i: $ESTADO"
+                      case "$ESTADO" in
+                          Successful|None) exit 0 ;;
+                          Failed|Cancelled|RollbackSuccessful|RollbackFailed) exit 1 ;;
+                      esac
+                      sleep 30
+                  done
+                  exit 1
