@@ -49,7 +49,7 @@ resource "aws_iam_role_policy" "web" {
         Sid      = "SecretoBaseDatos"
         Effect   = "Allow"
         Action   = "secretsmanager:GetSecretValue"
-        Resource = aws_db_instance.main.master_user_secret[0].secret_arn
+        Resource = local.db_activa.master_user_secret[0].secret_arn
       },
       {
         Sid      = "TokenEcr"
@@ -68,6 +68,12 @@ resource "aws_iam_role_policy" "web" {
         Effect   = "Allow"
         Action   = "ssm:GetParameter"
         Resource = [aws_ssm_parameter.jwt.arn, aws_ssm_parameter.imagen_backend.arn]
+      },
+      {
+        Sid      = "EnviarCv"
+        Effect   = "Allow"
+        Action   = "sqs:SendMessage"
+        Resource = aws_sqs_queue.cv.arn
       },
       {
         Sid      = "ArchivosAnsible"
@@ -135,11 +141,12 @@ resource "aws_launch_template" "web" {
     ecr_registry      = split("/", aws_ecr_repository.backend.repository_url)[0]
     ecr_repository    = aws_ecr_repository.backend.repository_url
     image_parameter   = aws_ssm_parameter.imagen_backend.name
-    db_host           = aws_db_instance.main.address
+    db_host           = local.db_activa.address
     db_name           = aws_db_instance.main.db_name
-    db_secret_arn     = aws_db_instance.main.master_user_secret[0].secret_arn
+    db_secret_arn     = local.db_activa.master_user_secret[0].secret_arn
     jwt_parameter     = aws_ssm_parameter.jwt.name
     cvs_bucket        = aws_s3_bucket.cvs.id
+    cola_cv           = aws_sqs_queue.cv.url
     cognito_issuer    = "https://cognito-idp.${var.aws_region}.amazonaws.com/${aws_cognito_user_pool.main.id}"
     cognito_client_id = aws_cognito_user_pool_client.frontend.id
     frontend_url      = local.frontend_url

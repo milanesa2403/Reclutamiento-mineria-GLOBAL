@@ -42,6 +42,7 @@ DB_PASSWORD=$(echo "$SECRETO" | jq -r .password)
 JWT_SECRET=$JWT
 AWS_REGION=$REGION
 APP_S3_BUCKET=${cvs_bucket}
+APP_SQS_CV_URL=${cola_cv}
 COGNITO_ISSUER_URI=${cognito_issuer}
 COGNITO_CLIENT_ID=${cognito_client_id}
 FRONTEND_URL=${frontend_url}
