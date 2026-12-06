@@ -35,10 +35,6 @@ resource "aws_vpc_endpoint" "secretsmanager" {
   }
 }
 
-output "cola_cv_url" {
-  value = aws_sqs_queue.cv.url
-}
-
 data "archive_file" "procesar_cv" {
   type        = "zip"
   source_dir  = "${path.module}/../lambdas/procesar_cv"
@@ -158,6 +154,30 @@ resource "aws_lambda_function" "procesar_cv" {
   }
 
   depends_on = [aws_cloudwatch_log_group.lambda, aws_iam_role_policy_attachment.procesar_cv_vpc, aws_vpc_endpoint.secretsmanager]
+}
+
+resource "aws_cloudwatch_metric_alarm" "dlq" {
+  for_each = {
+    cv = aws_sqs_queue.cv_dlq.name
+  }
+
+  alarm_name          = "${each.value}-con-mensajes"
+  alarm_description   = "Hay mensajes que fallaron 5 veces en ${each.value}"
+  namespace           = "AWS/SQS"
+  metric_name         = "ApproximateNumberOfMessagesVisible"
+  dimensions          = { QueueName = each.value }
+  statistic           = "Maximum"
+  period              = 60
+  evaluation_periods  = 1
+  threshold           = 0
+  comparison_operator = "GreaterThanThreshold"
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = [aws_sns_topic.alerts.arn]
+  ok_actions          = [aws_sns_topic.alerts.arn]
+}
+
+output "cola_cv_url" {
+  value = aws_sqs_queue.cv.url
 }
 
 resource "aws_lambda_event_source_mapping" "procesar_cv" {

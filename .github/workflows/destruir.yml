@@ -17,6 +17,13 @@ jobs:
         if: github.event.inputs.confirmar == 'destroy' && github.ref == 'refs/heads/development'
         runs-on: ubuntu-latest
         environment: dev
+        env:
+            TF_VARS: >-
+                -var=aws_region=${{vars.AWS_REGION}}
+                -var=restaurar_bd=${{vars.RESTAURAR_BD || 'false'}}
+                -var=alb_deletion_protection=false
+                -var=db_deletion_protection=false
+                -var=deletion_protection=false
         steps:
             - uses: actions/checkout@v4
 
@@ -30,5 +37,5 @@ jobs:
                   terraform_version: 1.10.5
 
             - run: terraform -chdir=iac/terraform init -backend-config="bucket=${{vars.TF_STATE_BUCKET}}" -backend-config="region=${{vars.AWS_REGION}}"
-            - run: terraform -chdir=iac/terraform apply -input=false -auto-approve -var="aws_region=${{vars.AWS_REGION}}" -var="alb_deletion_protection=false" -var="db_deletion_protection=false"
-            - run: terraform -chdir=iac/terraform destroy -input=false -auto-approve -var="aws_region=${{vars.AWS_REGION}}" -var="alb_deletion_protection=false" -var="db_deletion_protection=false"
+            - run: terraform -chdir=iac/terraform apply -input=false -auto-approve $TF_VARS
+            - run: terraform -chdir=iac/terraform destroy -input=false -auto-approve $TF_VARS
