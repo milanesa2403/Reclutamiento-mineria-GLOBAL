@@ -73,7 +73,7 @@ resource "aws_iam_role_policy" "web" {
         Sid      = "EnviarCv"
         Effect   = "Allow"
         Action   = "sqs:SendMessage"
-        Resource = aws_sqs_queue.cola_cv.arn
+        Resource = aws_sqs_queue.cv.arn
       },
       {
         Sid      = "ArchivosAnsible"
