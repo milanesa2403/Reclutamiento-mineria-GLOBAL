@@ -222,7 +222,7 @@ resource "aws_cloudfront_distribution" "frontend" {
 }
 
 output "frontend_url" {
-  value = "https://${aws_cloudfront_distribution.frontend.domain_name}"
+  value = local.frontend_url
 }
 
 output "cloudfront_domain" {

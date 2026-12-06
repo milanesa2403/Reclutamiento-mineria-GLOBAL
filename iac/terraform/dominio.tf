@@ -36,3 +36,17 @@ resource "aws_acm_certificate_validation" "api" {
   count           = local.dominio_listo ? 1 : 0
   certificate_arn = aws_acm_certificate.api[0].arn
 }
+
+output "dns_registros_validacion" {
+  value = local.usar_dominio ? concat(
+    [for o in aws_acm_certificate.cloudfront[0].domain_validation_options : { nombre = o.resource_record_name, tipo = o.resource_record_type, valor = o.resource_record_value }],
+    [for o in aws_acm_certificate.api[0].domain_validation_options : { nombre = o.resource_record_name, tipo = o.resource_record_type, valor = o.resource_record_value }]
+  ) : []
+}
+
+output "dns_registros_sitio" {
+  value = local.usar_dominio ? [
+    { nombre = var.dominio, tipo = "CNAME", valor = aws_cloudfront_distribution.frontend.domain_name },
+    { nombre = local.dominio_api, tipo = "CNAME", valor = aws_lb.main.dns_name }
+  ] : []
+}
