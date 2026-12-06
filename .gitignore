@@ -6,6 +6,8 @@
 .idea/
 .terraform/
 crash.log
+iac/ansible/*.retry
+iac/terraform/.build/
 iac/terraform/backend.hcl
 result.xml
 target/

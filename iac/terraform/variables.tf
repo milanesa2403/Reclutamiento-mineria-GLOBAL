@@ -31,7 +31,7 @@ variable "vpc_cidr" {
 variable "instance_type" {
   description = "Tipo de instancia EC2"
   type        = string
-  default     = "t3.micro"
+  default     = "t3.small"
 }
 
 variable "asg_min_size" {
@@ -130,6 +130,12 @@ variable "waf_rate_limit" {
   description = "Solicitudes por IP cada 5 minutos antes de responder 429"
   type        = number
   default     = 300
+}
+
+variable "restaurar_bd" {
+  description = "Crea la base restaurada en la zona B desde el ultimo respaldo y conecta la API a ella"
+  type        = bool
+  default     = false
 }
 
 variable "dominio" {
