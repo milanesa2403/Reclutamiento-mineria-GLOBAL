@@ -31,7 +31,7 @@ variable "vpc_cidr" {
 variable "instance_type" {
   description = "Tipo de instancia EC2"
   type        = string
-  default     = "t3.micro"
+  default     = "t3.small"
 }
 
 variable "asg_min_size" {
@@ -134,6 +134,18 @@ variable "waf_rate_limit" {
 
 variable "restaurar_bd" {
   description = "Crea la base restaurada en la zona B desde el ultimo respaldo y conecta la API a ella"
+  type        = bool
+  default     = false
+}
+
+variable "dominio" {
+  description = "Dominio propio del DNS gratuito, por ejemplo minero-g3.mooo.com; vacio usa la direccion de CloudFront"
+  type        = string
+  default     = ""
+}
+
+variable "certificados_validados" {
+  description = "Poner en true cuando los CNAME de validacion de ACM ya esten creados en el DNS gratuito"
   type        = bool
   default     = false
 }

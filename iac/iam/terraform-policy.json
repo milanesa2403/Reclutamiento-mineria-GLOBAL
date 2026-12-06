@@ -45,8 +45,17 @@
         "secretsmanager:*",
         "acm:*",
         "wafv2:*",
+        "ecr:*",
+        "sqs:*",
+        "lambda:*",
         "ssm:GetParameter",
-        "ssm:GetParameters"
+        "ssm:GetParameters",
+        "ssm:PutParameter",
+        "ssm:DeleteParameter",
+        "ssm:DescribeParameters",
+        "ssm:AddTagsToResource",
+        "ssm:ListTagsForResource",
+        "cognito-idp:*"
       ],
       "Resource": "*",
       "Condition": {
@@ -55,6 +64,23 @@
             "us-east-2",
             "sa-east-1"
           ]
+        }
+      }
+    },
+    {
+      "Sid": "CloudFrontGlobal",
+      "Effect": "Allow",
+      "Action": "cloudfront:*",
+      "Resource": "*"
+    },
+    {
+      "Sid": "CertificadosCloudFront",
+      "Effect": "Allow",
+      "Action": "acm:*",
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "us-east-1"
         }
       }
     },
