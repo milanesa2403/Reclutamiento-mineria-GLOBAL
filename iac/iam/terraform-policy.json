@@ -55,7 +55,14 @@
         "ssm:DescribeParameters",
         "ssm:AddTagsToResource",
         "ssm:ListTagsForResource",
-        "cognito-idp:*"
+        "cognito-idp:*",
+        "ssm:SendCommand",
+        "ssm:GetCommandInvocation",
+        "ssm:ListCommandInvocations",
+        "ssm:DescribeInstanceInformation",
+        "ssm:StartSession",
+        "ssm:TerminateSession",
+        "ssm:ResumeSession"
       ],
       "Resource": "*",
       "Condition": {

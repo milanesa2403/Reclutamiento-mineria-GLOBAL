@@ -134,6 +134,32 @@ jobs:
             - name: Registrar la nueva version de la imagen
               run: aws ssm put-parameter --name "${{needs.Publicar-Infraestructura.outputs.imagen_parametro}}" --value "${{github.sha}}" --type String --overwrite
 
+    Desplegar-con-Ansible:
+        runs-on: ubuntu-latest
+        needs: [Publicar-Infraestructura, Publicar-Backend]
+        environment: dev
+        permissions:
+            contents: read
+            id-token: write
+        steps:
+            - uses: actions/checkout@v4
+            - uses: aws-actions/configure-aws-credentials@v4
+              with:
+                  role-to-assume: ${{vars.AWS_ROLE_ARN}}
+                  aws-region: ${{vars.AWS_REGION}}
+            - name: Instalar Ansible y el plugin de Session Manager
+              run: |
+                  curl -fsSL "https://s3.amazonaws.com/session-manager-downloads/plugin/latest/ubuntu_64bit/session-manager-plugin.deb" -o ssm.deb
+                  sudo dpkg -i ssm.deb
+                  pipx install ansible-core
+                  pipx inject ansible-core boto3 botocore
+                  ansible-galaxy collection install -r iac/ansible/requirements.yml
+            - name: Desplegar en las instancias EC2 por SSM
+              working-directory: iac/ansible
+              env:
+                  ANSIBLE_BUCKET: ${{needs.Publicar-Infraestructura.outputs.ansible_bucket}}
+              run: ansible-playbook desplegar.yml
+
     Publicar-Frontend:
         runs-on: ubuntu-latest
         needs: Publicar-Infraestructura
@@ -155,7 +181,7 @@ jobs:
 
     Comprobar-Publicacion:
         runs-on: ubuntu-latest
-        needs: [Publicar-Infraestructura, Publicar-Frontend]
+        needs: [Publicar-Infraestructura, Desplegar-con-Ansible, Publicar-Frontend]
         env:
             URL: ${{needs.Publicar-Infraestructura.outputs.frontend_url}}
         steps:

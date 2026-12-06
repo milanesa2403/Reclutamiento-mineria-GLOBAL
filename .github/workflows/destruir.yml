@@ -20,6 +20,8 @@ jobs:
         env:
             TF_VARS: >-
                 -var=aws_region=${{vars.AWS_REGION}}
+                -var=dominio=${{vars.DOMINIO}}
+                -var=certificados_validados=${{vars.CERTIFICADOS_VALIDADOS || 'false'}}
                 -var=restaurar_bd=${{vars.RESTAURAR_BD || 'false'}}
                 -var=alb_deletion_protection=false
                 -var=db_deletion_protection=false
