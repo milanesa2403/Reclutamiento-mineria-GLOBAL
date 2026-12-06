@@ -149,6 +149,7 @@ resource "aws_launch_template" "web" {
     cognito_issuer    = "https://cognito-idp.${var.aws_region}.amazonaws.com/${aws_cognito_user_pool.main.id}"
     cognito_client_id = aws_cognito_user_pool_client.frontend.id
     frontend_url      = "https://${aws_cloudfront_distribution.frontend.domain_name}"
+    cola_cv           = aws_sqs_queue.cv.url
   }))
 
   tag_specifications {
