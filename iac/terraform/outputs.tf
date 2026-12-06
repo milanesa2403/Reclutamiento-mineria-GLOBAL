@@ -1,5 +1,5 @@
 output "web_url" {
-  value = "http://${aws_lb.main.dns_name}"
+  value = local.frontend_url
 }
 
 output "asg_name" {
