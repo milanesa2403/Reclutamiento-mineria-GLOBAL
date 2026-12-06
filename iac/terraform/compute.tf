@@ -146,10 +146,10 @@ resource "aws_launch_template" "web" {
     db_secret_arn     = local.db_activa.master_user_secret[0].secret_arn
     jwt_parameter     = aws_ssm_parameter.jwt.name
     cvs_bucket        = aws_s3_bucket.cvs.id
+    cola_cv           = aws_sqs_queue.cv.url
     cognito_issuer    = "https://cognito-idp.${var.aws_region}.amazonaws.com/${aws_cognito_user_pool.main.id}"
     cognito_client_id = aws_cognito_user_pool_client.frontend.id
-    frontend_url      = "https://${aws_cloudfront_distribution.frontend.domain_name}"
-    cola_cv           = aws_sqs_queue.cv.url
+    frontend_url      = local.frontend_url
   }))
 
   tag_specifications {
