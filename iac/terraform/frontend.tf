@@ -144,8 +144,8 @@ data "aws_cloudfront_response_headers_policy" "seguridad" {
 resource "aws_cloudfront_distribution" "frontend" {
   #checkov:skip=CKV_AWS_68:El WAF ya protege al balanceador, por donde pasan todas las llamadas a la API. La pagina solo entrega archivos fijos
   #checkov:skip=CKV_AWS_86:Los registros de acceso necesitan ACL en el bucket de registros, que estan desactivadas por seguridad. El ALB ya guarda los registros de la API
-  #checkov:skip=CKV_AWS_174:Mientras no se configura el dominio gratuito se usa el certificado de CloudFront. Con dominio se exige TLS 1.2
-  #checkov:skip=CKV2_AWS_42:El certificado de ACM se activa cuando se configura el dominio gratuito
+  #checkov:skip=CKV_AWS_174:Mientras no se configura el dominio se usa el certificado de CloudFront. Con dominio se exige TLS 1.2
+  #checkov:skip=CKV2_AWS_42:El certificado de ACM se activa cuando se configura el dominio en Route 53
   #checkov:skip=CKV_AWS_310:Hay un solo bucket de la pagina. Si falla se vuelve a subir desde el codigo
   #checkov:skip=CKV_AWS_374:La plataforma es internacional, asi que no se bloquean paises
   #checkov:skip=CKV2_AWS_47:El WAF con las reglas contra Log4j esta en el balanceador, delante del backend Java

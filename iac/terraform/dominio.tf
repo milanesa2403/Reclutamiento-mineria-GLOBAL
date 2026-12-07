@@ -59,9 +59,30 @@ resource "aws_acm_certificate_validation" "api" {
   validation_record_fqdns = [aws_route53_record.validacion["api"].fqdn]
 }
 
-output "dns_registros_sitio" {
-  value = local.usar_dominio ? [
-    { nombre = var.dominio, tipo = "CNAME", valor = aws_cloudfront_distribution.frontend.domain_name },
-    { nombre = local.dominio_api, tipo = "CNAME", valor = aws_lb.main.dns_name }
-  ] : []
+resource "aws_route53_record" "sitio" {
+  for_each = local.usar_dominio ? toset(["A", "AAAA"]) : toset([])
+
+  zone_id = data.aws_route53_zone.principal[0].zone_id
+  name    = var.dominio
+  type    = each.value
+
+  alias {
+    name                   = aws_cloudfront_distribution.frontend.domain_name
+    zone_id                = aws_cloudfront_distribution.frontend.hosted_zone_id
+    evaluate_target_health = false
+  }
+}
+
+resource "aws_route53_record" "api" {
+  count = local.usar_dominio ? 1 : 0
+
+  zone_id = data.aws_route53_zone.principal[0].zone_id
+  name    = local.dominio_api
+  type    = "A"
+
+  alias {
+    name                   = aws_lb.main.dns_name
+    zone_id                = aws_lb.main.zone_id
+    evaluate_target_health = true
+  }
 }

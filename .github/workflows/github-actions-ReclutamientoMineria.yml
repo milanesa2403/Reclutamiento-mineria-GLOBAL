@@ -139,9 +139,6 @@ jobs:
                   for clave in frontend_url frontend_bucket cloudfront_id ecr_repository_url imagen_parametro ansible_bucket; do
                       echo "$clave=$(jq -r ".$clave.value // empty" salidas.json)" >> "$GITHUB_OUTPUT"
                   done
-            - name: Registros DNS que se deben crear en FreeDNS
-              run: |
-                  jq '{validacion: .dns_registros_validacion.value, sitio: .dns_registros_sitio.value}' salidas.json
 
     Publicar-Backend:
         runs-on: ubuntu-latest
