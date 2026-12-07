@@ -15,7 +15,8 @@
     - name: Esperar a que el backend responda
       ansible.builtin.uri:
         url: https://localhost/api/health
-        validate_certs: false
+        # Antes se revisaba la salud del backend sin comprobar su certificado
+        ca_path: /opt/plataforma/certs/servidor.crt
         status_code: 200
       register: salud
       retries: 30

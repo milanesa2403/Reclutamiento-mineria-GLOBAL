@@ -8,6 +8,7 @@ COPY src ./src
 RUN mvn -q -B clean package -DskipTests
 
 FROM eclipse-temurin:21-jre
+#checkov:skip=CKV_DOCKER_2:El balanceador y Ansible ya revisan la salud del backend en /api/health
 WORKDIR /app
 
 RUN useradd --system --create-home app

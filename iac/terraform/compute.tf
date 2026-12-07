@@ -97,6 +97,7 @@ resource "aws_iam_instance_profile" "web" {
 }
 
 resource "aws_launch_template" "web" {
+  #checkov:skip=CKV_AWS_88:Las EC2 van en subredes publicas como en el diagrama y solo aceptan trafico del balanceador
   #checkov:skip=CKV_AWS_341:El backend corre dentro de un contenedor y sin este salto no puede guardar los CV en S3
   name                   = "${local.name}-web"
   image_id               = data.aws_ssm_parameter.al2023.value

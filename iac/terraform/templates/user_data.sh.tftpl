@@ -11,6 +11,7 @@ INSTANCE_ID=$(curl -sS -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.
 
 openssl req -x509 -nodes -newkey rsa:2048 -days 365 \
   -subj "/CN=$INSTANCE_ID" \
+  -addext "subjectAltName=DNS:localhost" \
   -keyout /opt/plataforma/certs/servidor.key \
   -out /opt/plataforma/certs/servidor.crt
 
