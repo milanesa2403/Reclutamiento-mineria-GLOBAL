@@ -22,6 +22,7 @@ env:
         -var=aws_region=${{vars.AWS_REGION}}
         -var=dominio=${{vars.DOMINIO}}
         -var=restaurar_bd=${{vars.RESTAURAR_BD || 'false'}}
+    TF_VAR_alert_emails: ${{vars.ALERT_EMAILS || '[]'}}
 
 jobs:
     Probar-Backend:
