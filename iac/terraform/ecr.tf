@@ -30,18 +30,6 @@ resource "aws_ecr_lifecycle_policy" "backend" {
   })
 }
 
-resource "random_password" "jwt" {
-  length  = 48
-  special = false
-}
-
-resource "aws_ssm_parameter" "jwt" {
-  name   = "/${local.name}/backend/jwt-secret"
-  type   = "SecureString"
-  key_id = aws_kms_key.main.arn
-  value  = random_password.jwt.result
-}
-
 resource "aws_ssm_parameter" "imagen_backend" {
   #checkov:skip=CKV2_AWS_34:Solo guarda la version de la imagen, no es un dato secreto
   name  = "/${local.name}/backend/imagen"

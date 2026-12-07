@@ -32,14 +32,12 @@ docker rm -f backend web >/dev/null 2>&1 || true
 if [ "$ETIQUETA" != "ninguna" ]; then
   aws ecr get-login-password --region "$REGION" | docker login --username AWS --password-stdin "${ecr_registry}"
   SECRETO=$(aws secretsmanager get-secret-value --region "$REGION" --secret-id "${db_secret_arn}" --query SecretString --output text)
-  JWT=$(aws ssm get-parameter --region "$REGION" --name "${jwt_parameter}" --with-decryption --query Parameter.Value --output text)
 
   umask 077
   cat > /opt/plataforma/backend.env <<ENV
 DB_URL=jdbc:postgresql://${db_host}:5432/${db_name}?sslmode=require
 DB_USERNAME=$(echo "$SECRETO" | jq -r .username)
 DB_PASSWORD=$(echo "$SECRETO" | jq -r .password)
-JWT_SECRET=$JWT
 AWS_REGION=$REGION
 APP_S3_BUCKET=${cvs_bucket}
 APP_SQS_CV_URL=${cola_cv}
