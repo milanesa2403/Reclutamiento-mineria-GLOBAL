@@ -2,6 +2,7 @@ name: Restaurar Base de Datos en Zona B
 
 run-name: ${{github.actor}} ejecuta la ${{github.event.inputs.accion}} de la base de datos
 on:
+    # checkov:skip=CKV_GHA_7:El dato que se pide solo elige restaurar o volver; no cambia lo que se construye
     workflow_dispatch:
         inputs:
             accion:
@@ -43,10 +44,18 @@ jobs:
                   terraform_version: 1.10.5
                   terraform_wrapper: false
 
+            - uses: actions/setup-python@v5
+              with:
+                  python-version: '3.12'
+
+            - run: python -m pip install --no-compile -r iac/lambdas/procesar_cv/requirements.txt --target iac/lambdas/procesar_cv
+
             - run: terraform -chdir=iac/terraform init -backend-config="bucket=${{vars.TF_STATE_BUCKET}}" -backend-config="region=${{vars.AWS_REGION}}"
             - run: >-
                   terraform -chdir=iac/terraform apply -input=false -auto-approve
                   -var=aws_region=${{vars.AWS_REGION}}
+                  -var=dominio=${{vars.DOMINIO}}
+                  -var=certificados_validados=${{vars.CERTIFICADOS_VALIDADOS || 'false'}}
                   -var=restaurar_bd=$RESTAURAR
             - name: Base de datos en uso
               run: terraform -chdir=iac/terraform output -raw rds_activa
