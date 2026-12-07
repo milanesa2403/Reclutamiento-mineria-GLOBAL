@@ -97,6 +97,7 @@ resource "aws_iam_instance_profile" "web" {
 }
 
 resource "aws_launch_template" "web" {
+  #checkov:skip=CKV_AWS_341:El backend corre dentro de un contenedor y sin este salto no puede guardar los CV en S3
   name                   = "${local.name}-web"
   image_id               = data.aws_ssm_parameter.al2023.value
   instance_type          = var.instance_type
@@ -116,7 +117,7 @@ resource "aws_launch_template" "web" {
   metadata_options {
     http_endpoint               = "enabled"
     http_tokens                 = "required"
-    http_put_response_hop_limit = 1
+    http_put_response_hop_limit = 2
   }
 
   monitoring {
