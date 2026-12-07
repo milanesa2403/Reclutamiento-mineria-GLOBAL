@@ -100,10 +100,10 @@ variable "alb_deletion_protection" {
   default     = true
 }
 
-variable "alert_email" {
-  description = "Correo del equipo que recibe las alarmas"
-  type        = string
-  default     = ""
+variable "alert_emails" {
+  description = "Correos del equipo que reciben las alarmas"
+  type        = list(string)
+  default     = []
 }
 
 variable "log_retention_days" {
@@ -117,7 +117,6 @@ locals {
   account_id = data.aws_caller_identity.current.account_id
   cvs_bucket = "${local.name}-cvs-${local.account_id}"
   azs        = ["${var.aws_region}a", "${var.aws_region}b"]
-  has_email  = var.alert_email != ""
   tags = {
     Proyecto      = "Reclutamiento Minero Global"
     Entorno       = var.environment
