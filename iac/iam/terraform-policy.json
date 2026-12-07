@@ -9,8 +9,8 @@
       "Condition": {
         "StringLike": {
           "s3:prefix": [
-            "lab09/dev",
-            "lab09/dev/*"
+            "reclutamiento-minero/dev",
+            "reclutamiento-minero/dev/*"
           ]
         }
       }
@@ -24,8 +24,8 @@
         "s3:DeleteObject"
       ],
       "Resource": [
-        "arn:aws:s3:::<TF_STATE_BUCKET>/lab09/dev/terraform.tfstate",
-        "arn:aws:s3:::<TF_STATE_BUCKET>/lab09/dev/terraform.tfstate.tflock"
+        "arn:aws:s3:::<TF_STATE_BUCKET>/reclutamiento-minero/dev/terraform.tfstate",
+        "arn:aws:s3:::<TF_STATE_BUCKET>/reclutamiento-minero/dev/terraform.tfstate.tflock"
       ]
     },
     {
