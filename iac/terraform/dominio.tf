@@ -1,6 +1,6 @@
 locals {
   usar_dominio  = var.dominio != ""
-  dominio_listo = local.usar_dominio && var.certificados_validados
+  dominio_listo = local.usar_dominio
   dominio_api   = "api.${var.dominio}"
   frontend_url  = local.dominio_listo ? "https://${var.dominio}" : "https://${aws_cloudfront_distribution.frontend.domain_name}"
 }
@@ -26,22 +26,37 @@ resource "aws_acm_certificate" "api" {
   }
 }
 
+data "aws_route53_zone" "principal" {
+  count        = local.usar_dominio ? 1 : 0
+  name         = var.dominio
+  private_zone = false
+}
+
+resource "aws_route53_record" "validacion" {
+  for_each = merge(
+    { for c in aws_acm_certificate.cloudfront : "frontend" => c },
+    { for c in aws_acm_certificate.api : "api" => c }
+  )
+
+  zone_id         = data.aws_route53_zone.principal[0].zone_id
+  name            = tolist(each.value.domain_validation_options)[0].resource_record_name
+  type            = tolist(each.value.domain_validation_options)[0].resource_record_type
+  records         = [tolist(each.value.domain_validation_options)[0].resource_record_value]
+  ttl             = 60
+  allow_overwrite = true
+}
+
 resource "aws_acm_certificate_validation" "cloudfront" {
-  provider        = aws.us_east_1
-  count           = local.dominio_listo ? 1 : 0
-  certificate_arn = aws_acm_certificate.cloudfront[0].arn
+  provider                = aws.us_east_1
+  count                   = local.dominio_listo ? 1 : 0
+  certificate_arn         = aws_acm_certificate.cloudfront[0].arn
+  validation_record_fqdns = [aws_route53_record.validacion["frontend"].fqdn]
 }
 
 resource "aws_acm_certificate_validation" "api" {
-  count           = local.dominio_listo ? 1 : 0
-  certificate_arn = aws_acm_certificate.api[0].arn
-}
-
-output "dns_registros_validacion" {
-  value = local.usar_dominio ? concat(
-    [for o in aws_acm_certificate.cloudfront[0].domain_validation_options : { nombre = o.resource_record_name, tipo = o.resource_record_type, valor = o.resource_record_value }],
-    [for o in aws_acm_certificate.api[0].domain_validation_options : { nombre = o.resource_record_name, tipo = o.resource_record_type, valor = o.resource_record_value }]
-  ) : []
+  count                   = local.dominio_listo ? 1 : 0
+  certificate_arn         = aws_acm_certificate.api[0].arn
+  validation_record_fqdns = [aws_route53_record.validacion["api"].fqdn]
 }
 
 output "dns_registros_sitio" {

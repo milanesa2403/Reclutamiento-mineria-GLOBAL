@@ -139,13 +139,8 @@ variable "restaurar_bd" {
 }
 
 variable "dominio" {
-  description = "Dominio propio del DNS gratuito, por ejemplo minero-g3.mooo.com; vacio usa la direccion de CloudFront"
+  description = "Dominio propio con zona en Route 53, por ejemplo mineria-g3.com; vacio usa la direccion de CloudFront"
   type        = string
   default     = ""
 }
 
-variable "certificados_validados" {
-  description = "Poner en true cuando los CNAME de validacion de ACM ya esten creados en el DNS gratuito"
-  type        = bool
-  default     = false
-}

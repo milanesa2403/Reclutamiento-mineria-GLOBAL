@@ -92,6 +92,20 @@
       }
     },
     {
+      "Sid": "DominioRoute53",
+      "Effect": "Allow",
+      "Action": [
+        "route53:GetHostedZone",
+        "route53:ListHostedZones",
+        "route53:ListHostedZonesByName",
+        "route53:ListResourceRecordSets",
+        "route53:ChangeResourceRecordSets",
+        "route53:GetChange",
+        "route53:ListTagsForResource"
+      ],
+      "Resource": "*"
+    },
+    {
       "Sid": "Lectura",
       "Effect": "Allow",
       "Action": [
