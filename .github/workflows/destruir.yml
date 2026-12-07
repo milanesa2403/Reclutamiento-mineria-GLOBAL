@@ -2,6 +2,7 @@ name: Destruir Infraestructura
 
 run-name: ${{github.actor}} esta destruyendo la infraestructura en AWS
 on:
+    # checkov:skip=CKV_GHA_7:El dato que se pide es solo la confirmacion para destruir; no cambia lo que se construye
     workflow_dispatch:
         inputs:
             confirmar:

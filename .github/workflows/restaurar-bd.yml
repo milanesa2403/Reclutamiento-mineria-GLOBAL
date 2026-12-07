@@ -2,6 +2,7 @@ name: Restaurar Base de Datos en Zona B
 
 run-name: ${{github.actor}} ejecuta la ${{github.event.inputs.accion}} de la base de datos
 on:
+    # checkov:skip=CKV_GHA_7:El dato que se pide solo elige restaurar o volver; no cambia lo que se construye
     workflow_dispatch:
         inputs:
             accion:
