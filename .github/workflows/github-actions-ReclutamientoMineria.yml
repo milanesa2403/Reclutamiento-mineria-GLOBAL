@@ -98,6 +98,10 @@ jobs:
               with:
                   terraform_version: 1.10.5
                   terraform_wrapper: false
+            - uses: actions/setup-python@v5
+              with:
+                  python-version: '3.12'
+            - run: python -m pip install --no-compile -r iac/lambdas/procesar_cv/requirements.txt --target iac/lambdas/procesar_cv
             - run: terraform -chdir=iac/terraform init -backend-config="bucket=${{vars.TF_STATE_BUCKET}}" -backend-config="region=${{vars.AWS_REGION}}"
             - run: terraform -chdir=iac/terraform plan -input=false $TF_VARS -out=tfplan
             - run: terraform -chdir=iac/terraform apply -input=false -auto-approve tfplan
