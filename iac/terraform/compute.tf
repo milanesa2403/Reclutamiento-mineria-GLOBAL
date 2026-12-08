@@ -67,7 +67,7 @@ resource "aws_iam_role_policy" "web" {
         Sid      = "ParametrosBackend"
         Effect   = "Allow"
         Action   = "ssm:GetParameter"
-        Resource = [aws_ssm_parameter.jwt.arn, aws_ssm_parameter.imagen_backend.arn]
+        Resource = aws_ssm_parameter.imagen_backend.arn
       },
       {
         Sid      = "EnviarCv"
@@ -97,6 +97,8 @@ resource "aws_iam_instance_profile" "web" {
 }
 
 resource "aws_launch_template" "web" {
+  #checkov:skip=CKV_AWS_88:Las EC2 van en subredes publicas como en el diagrama y solo aceptan trafico del balanceador
+  #checkov:skip=CKV_AWS_341:El backend corre dentro de un contenedor y sin este salto no puede guardar los CV en S3
   name                   = "${local.name}-web"
   image_id               = data.aws_ssm_parameter.al2023.value
   instance_type          = var.instance_type
@@ -116,7 +118,7 @@ resource "aws_launch_template" "web" {
   metadata_options {
     http_endpoint               = "enabled"
     http_tokens                 = "required"
-    http_put_response_hop_limit = 1
+    http_put_response_hop_limit = 2
   }
 
   monitoring {
@@ -144,7 +146,6 @@ resource "aws_launch_template" "web" {
     db_host           = local.db_activa.address
     db_name           = aws_db_instance.main.db_name
     db_secret_arn     = local.db_activa.master_user_secret[0].secret_arn
-    jwt_parameter     = aws_ssm_parameter.jwt.name
     cvs_bucket        = aws_s3_bucket.cvs.id
     cola_cv           = aws_sqs_queue.cv.url
     cognito_issuer    = "https://cognito-idp.${var.aws_region}.amazonaws.com/${aws_cognito_user_pool.main.id}"

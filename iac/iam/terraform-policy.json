@@ -9,8 +9,8 @@
       "Condition": {
         "StringLike": {
           "s3:prefix": [
-            "lab09/dev",
-            "lab09/dev/*"
+            "reclutamiento-minero/dev",
+            "reclutamiento-minero/dev/*"
           ]
         }
       }
@@ -24,8 +24,8 @@
         "s3:DeleteObject"
       ],
       "Resource": [
-        "arn:aws:s3:::<TF_STATE_BUCKET>/lab09/dev/terraform.tfstate",
-        "arn:aws:s3:::<TF_STATE_BUCKET>/lab09/dev/terraform.tfstate.tflock"
+        "arn:aws:s3:::<TF_STATE_BUCKET>/reclutamiento-minero/dev/terraform.tfstate",
+        "arn:aws:s3:::<TF_STATE_BUCKET>/reclutamiento-minero/dev/terraform.tfstate.tflock"
       ]
     },
     {
@@ -90,6 +90,20 @@
           "aws:RequestedRegion": "us-east-1"
         }
       }
+    },
+    {
+      "Sid": "DominioRoute53",
+      "Effect": "Allow",
+      "Action": [
+        "route53:GetHostedZone",
+        "route53:ListHostedZones",
+        "route53:ListHostedZonesByName",
+        "route53:ListResourceRecordSets",
+        "route53:ChangeResourceRecordSets",
+        "route53:GetChange",
+        "route53:ListTagsForResource"
+      ],
+      "Resource": "*"
     },
     {
       "Sid": "Lectura",

@@ -24,6 +24,7 @@ jobs:
         environment: dev
         env:
             RESTAURAR: ${{github.event.inputs.accion == 'restaurar'}}
+            TF_VAR_alert_emails: ${{vars.ALERT_EMAILS || '[]'}}
         steps:
             - name: Comprobar la variable RESTAURAR_BD del repositorio
               run: |
@@ -55,7 +56,6 @@ jobs:
                   terraform -chdir=iac/terraform apply -input=false -auto-approve
                   -var=aws_region=${{vars.AWS_REGION}}
                   -var=dominio=${{vars.DOMINIO}}
-                  -var=certificados_validados=${{vars.CERTIFICADOS_VALIDADOS || 'false'}}
                   -var=restaurar_bd=$RESTAURAR
             - name: Base de datos en uso
               run: terraform -chdir=iac/terraform output -raw rds_activa
