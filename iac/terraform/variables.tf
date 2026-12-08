@@ -31,19 +31,19 @@ variable "vpc_cidr" {
 variable "instance_type" {
   description = "Tipo de instancia EC2"
   type        = string
-  default     = "t3.small"
+  default     = "c6i.large"
 }
 
 variable "asg_min_size" {
   description = "Numero minimo de instancias"
   type        = number
-  default     = 1
+  default     = 2
 }
 
 variable "asg_max_size" {
   description = "Numero maximo de instancias"
   type        = number
-  default     = 3
+  default     = 12
 }
 
 variable "asg_desired_capacity" {
@@ -61,7 +61,7 @@ variable "cpu_scale_target" {
 variable "db_instance_class" {
   description = "Clase de instancia de RDS"
   type        = string
-  default     = "db.t4g.micro"
+  default     = "db.m6g.large"
 }
 
 variable "db_engine_version" {
@@ -85,7 +85,7 @@ variable "db_deletion_protection" {
 variable "db_max_connections_alarm" {
   description = "Conexiones de RDS que disparan la alarma"
   type        = number
-  default     = 64
+  default     = 700
 }
 
 variable "deletion_protection" {
@@ -128,7 +128,7 @@ locals {
 variable "waf_rate_limit" {
   description = "Solicitudes por IP cada 5 minutos antes de responder 429"
   type        = number
-  default     = 300
+  default     = 2000
 }
 
 variable "restaurar_bd" {
