@@ -2,14 +2,18 @@ import http from 'k6/http';
 import { check, sleep } from 'k6';
 
 const BASE_URL = __ENV.BASE_URL;
+const PARTES = Number(__ENV.PARTES || 1);
+const usuarios = (total) => Math.ceil(total / PARTES);
 
 export const options = {
+  discardResponseBodies: true,
   stages: [
-    { duration: '2m', target: 200 },
-    { duration: '3m', target: 500 },
-    { duration: '3m', target: 1000 },
-    { duration: '3m', target: 2000 },
-    { duration: '3m', target: 2000 },
+    { duration: '3m', target: usuarios(1000) },
+    { duration: '3m', target: usuarios(2500) },
+    { duration: '3m', target: usuarios(5000) },
+    { duration: '3m', target: usuarios(7500) },
+    { duration: '3m', target: usuarios(10000) },
+    { duration: '5m', target: usuarios(10000) },
     { duration: '1m', target: 0 },
   ],
   thresholds: {
@@ -28,5 +32,5 @@ export default function () {
   const sectores = http.get(`${BASE_URL}/api/public/sectores-mineros`);
   check(sectores, { 'sectores responde 200': (r) => r.status === 200 });
 
-  sleep(1);
+  sleep(3 + Math.random() * 4);
 }
