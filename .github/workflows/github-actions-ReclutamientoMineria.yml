@@ -127,6 +127,21 @@ jobs:
                   python-version: '3.12'
             - name: Instalar dependencias de Python
               run: python -m pip install --no-compile -r iac/lambdas/procesar_cv/requirements.txt --target iac/lambdas/procesar_cv
+            - name: Crear el bucket del state si no existe
+              env:
+                  BUCKET: ${{vars.TF_STATE_BUCKET}}
+                  REGION: ${{vars.AWS_REGION}}
+              run: |
+                  if ! aws s3api head-bucket --bucket "$BUCKET" 2>/dev/null; then
+                      if [ "$REGION" = "us-east-1" ]; then
+                          aws s3api create-bucket --bucket "$BUCKET" --region "$REGION"
+                      else
+                          aws s3api create-bucket --bucket "$BUCKET" --region "$REGION" --create-bucket-configuration LocationConstraint="$REGION"
+                      fi
+                      aws s3api wait bucket-exists --bucket "$BUCKET"
+                  fi
+                  aws s3api put-bucket-versioning --bucket "$BUCKET" --versioning-configuration Status=Enabled
+                  aws s3api put-public-access-block --bucket "$BUCKET" --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
             - name: Inicializar Terraform
               run: terraform -chdir=iac/terraform init -backend-config="bucket=${{vars.TF_STATE_BUCKET}}" -backend-config="region=${{vars.AWS_REGION}}"
             - name: Crear plan de Terraform
