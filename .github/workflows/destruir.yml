@@ -2,6 +2,7 @@ name: Destruir Infraestructura
 
 run-name: ${{github.actor}} esta destruyendo la infraestructura en AWS
 on:
+    # checkov:skip=CKV_GHA_7:El dato que se pide es solo la confirmacion para destruir; no cambia lo que se construye
     workflow_dispatch:
         inputs:
             confirmar:
@@ -17,6 +18,14 @@ jobs:
         if: github.event.inputs.confirmar == 'destroy' && github.ref == 'refs/heads/development'
         runs-on: ubuntu-latest
         environment: dev
+        env:
+            TF_VARS: >-
+                -var=aws_region=${{vars.AWS_REGION}}
+                -var=dominio=${{vars.DOMINIO}}
+                -var=restaurar_bd=${{vars.RESTAURAR_BD || 'false'}}
+                -var=alb_deletion_protection=false
+                -var=db_deletion_protection=false
+                -var=deletion_protection=false
         steps:
             - uses: actions/checkout@v4
 
@@ -29,6 +38,12 @@ jobs:
               with:
                   terraform_version: 1.10.5
 
+            - uses: actions/setup-python@v5
+              with:
+                  python-version: '3.12'
+
+            - run: python -m pip install --no-compile -r iac/lambdas/procesar_cv/requirements.txt --target iac/lambdas/procesar_cv
+
             - run: terraform -chdir=iac/terraform init -backend-config="bucket=${{vars.TF_STATE_BUCKET}}" -backend-config="region=${{vars.AWS_REGION}}"
-            - run: terraform -chdir=iac/terraform apply -input=false -auto-approve -var="aws_region=${{vars.AWS_REGION}}" -var="alb_deletion_protection=false" -var="db_deletion_protection=false"
-            - run: terraform -chdir=iac/terraform destroy -input=false -auto-approve -var="aws_region=${{vars.AWS_REGION}}" -var="alb_deletion_protection=false" -var="db_deletion_protection=false"
+            - run: terraform -chdir=iac/terraform apply -input=false -auto-approve $TF_VARS
+            - run: terraform -chdir=iac/terraform destroy -input=false -auto-approve $TF_VARS

@@ -68,10 +68,9 @@ resource "aws_cloudwatch_log_group" "rds" {
 }
 
 # CKV_AWS_293: la base de datos se podia borrar por error
+# CKV_AWS_157: la base de datos estaba en una sola zona
 resource "aws_db_instance" "main" {
-  #checkov:skip=CKV_AWS_157:Una sola zona por la capa gratuita; si falla se restaura desde el respaldo en la zona B en maximo 30 minutos
   identifier                            = "${local.name}-postgres"
-  availability_zone                     = local.azs[0]
   engine                                = "postgres"
   engine_version                        = var.db_engine_version
   instance_class                        = var.db_instance_class
@@ -84,7 +83,7 @@ resource "aws_db_instance" "main" {
   username                              = "app_reclutamiento"
   manage_master_user_password           = true
   master_user_secret_kms_key_id         = aws_kms_key.main.arn
-  multi_az                              = false
+  multi_az                              = true
   db_subnet_group_name                  = aws_db_subnet_group.main.name
   vpc_security_group_ids                = [aws_security_group.db.id]
   parameter_group_name                  = aws_db_parameter_group.main.name

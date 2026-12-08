@@ -10,6 +10,10 @@ terraform {
       source  = "hashicorp/tls"
       version = "~> 4.0"
     }
+    random = {
+      source  = "hashicorp/random"
+      version = "~> 3.6"
+    }
     archive = {
       source  = "hashicorp/archive"
       version = "~> 2.6"
@@ -17,7 +21,7 @@ terraform {
   }
 
   backend "s3" {
-    key          = "lab09/dev/terraform.tfstate"
+    key          = "reclutamiento-minero/dev/terraform.tfstate"
     encrypt      = true
     use_lockfile = true
   }
@@ -34,6 +38,15 @@ provider "aws" {
 provider "aws" {
   alias  = "replica"
   region = var.replica_region
+
+  default_tags {
+    tags = local.tags
+  }
+}
+
+provider "aws" {
+  alias  = "us_east_1"
+  region = "us-east-1"
 
   default_tags {
     tags = local.tags

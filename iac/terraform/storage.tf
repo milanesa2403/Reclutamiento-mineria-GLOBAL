@@ -1,6 +1,7 @@
 data "aws_elb_service_account" "current" {}
 
 resource "aws_s3_bucket" "logs" {
+  #checkov:skip=CKV_AWS_145:AWS no permite guardar registros de acceso en un bucket cifrado con llave KMS, por eso usa el cifrado de S3
   bucket        = "${local.name}-logs-${local.account_id}"
   force_destroy = !var.deletion_protection
 }
@@ -297,6 +298,7 @@ resource "aws_s3_bucket_replication_configuration" "cvs" {
 }
 
 resource "aws_s3_bucket" "cvs_replica" {
+  #checkov:skip=CKV_AWS_18:Es la copia de los CV en la segunda region; los accesos se registran en el bucket principal
   provider      = aws.replica
   bucket        = "${local.cvs_bucket}-replica"
   force_destroy = !var.deletion_protection

@@ -42,14 +42,44 @@ resource "aws_iam_role_policy" "web" {
       {
         Sid      = "CvsEnS3"
         Effect   = "Allow"
-        Action   = ["s3:PutObject", "s3:GetObject"]
+        Action   = ["s3:PutObject", "s3:GetObject", "s3:DeleteObject"]
         Resource = "${aws_s3_bucket.cvs.arn}/cvs/*"
       },
       {
         Sid      = "SecretoBaseDatos"
         Effect   = "Allow"
         Action   = "secretsmanager:GetSecretValue"
-        Resource = aws_db_instance.main.master_user_secret[0].secret_arn
+        Resource = local.db_activa.master_user_secret[0].secret_arn
+      },
+      {
+        Sid      = "TokenEcr"
+        Effect   = "Allow"
+        Action   = "ecr:GetAuthorizationToken"
+        Resource = "*"
+      },
+      {
+        Sid      = "ImagenBackend"
+        Effect   = "Allow"
+        Action   = ["ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer", "ecr:BatchCheckLayerAvailability"]
+        Resource = aws_ecr_repository.backend.arn
+      },
+      {
+        Sid      = "ParametrosBackend"
+        Effect   = "Allow"
+        Action   = "ssm:GetParameter"
+        Resource = aws_ssm_parameter.imagen_backend.arn
+      },
+      {
+        Sid      = "EnviarCv"
+        Effect   = "Allow"
+        Action   = "sqs:SendMessage"
+        Resource = aws_sqs_queue.cv.arn
+      },
+      {
+        Sid      = "ArchivosAnsible"
+        Effect   = "Allow"
+        Action   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
+        Resource = "${aws_s3_bucket.ansible.arn}/*"
       },
       {
         Sid      = "Cifrado"
@@ -67,6 +97,8 @@ resource "aws_iam_instance_profile" "web" {
 }
 
 resource "aws_launch_template" "web" {
+  #checkov:skip=CKV_AWS_88:Las EC2 van en subredes publicas como en el diagrama y solo aceptan trafico del balanceador
+  #checkov:skip=CKV_AWS_341:El backend corre dentro de un contenedor y sin este salto no puede guardar los CV en S3
   name                   = "${local.name}-web"
   image_id               = data.aws_ssm_parameter.al2023.value
   instance_type          = var.instance_type
@@ -86,7 +118,7 @@ resource "aws_launch_template" "web" {
   metadata_options {
     http_endpoint               = "enabled"
     http_tokens                 = "required"
-    http_put_response_hop_limit = 1
+    http_put_response_hop_limit = 2
   }
 
   monitoring {
@@ -106,8 +138,19 @@ resource "aws_launch_template" "web" {
   }
 
   user_data = base64encode(templatefile("${path.module}/templates/user_data.sh.tftpl", {
-    region    = var.aws_region
-    log_group = aws_cloudwatch_log_group.web.name
+    region            = var.aws_region
+    log_group         = aws_cloudwatch_log_group.web.name
+    ecr_registry      = split("/", aws_ecr_repository.backend.repository_url)[0]
+    ecr_repository    = aws_ecr_repository.backend.repository_url
+    image_parameter   = aws_ssm_parameter.imagen_backend.name
+    db_host           = local.db_activa.address
+    db_name           = aws_db_instance.main.db_name
+    db_secret_arn     = local.db_activa.master_user_secret[0].secret_arn
+    cvs_bucket        = aws_s3_bucket.cvs.id
+    cola_cv           = aws_sqs_queue.cv.url
+    cognito_issuer    = "https://cognito-idp.${var.aws_region}.amazonaws.com/${aws_cognito_user_pool.main.id}"
+    cognito_client_id = aws_cognito_user_pool_client.frontend.id
+    frontend_url      = local.frontend_url
   }))
 
   tag_specifications {
