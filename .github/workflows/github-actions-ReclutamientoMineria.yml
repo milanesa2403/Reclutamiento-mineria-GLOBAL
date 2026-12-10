@@ -93,6 +93,10 @@ jobs:
             - name: Verificar la sintaxis del playbook de Ansible
               run: ansible-playbook --syntax-check -i localhost, iac/ansible/desplegar.yml
               working-directory: .
+            #Aqui se ejecuta los *_test.rego para comprobar que las reglas funcionan antes de usarlas
+            - name: Probar politicas de OPA
+              run: docker run --rm -v "$PWD":/project -w /project openpolicyagent/conftest:v0.56.0 verify --policy iac/opa
+              
 
     Publicar-Infraestructura:
         runs-on: ubuntu-latest
@@ -147,6 +151,13 @@ jobs:
               run: terraform -chdir=iac/terraform init -backend-config="bucket=${{vars.TF_STATE_BUCKET}}" -backend-config="region=${{vars.AWS_REGION}}"
             - name: Crear plan de Terraform
               run: terraform -chdir=iac/terraform plan -input=false $TF_VARS -out=tfplan
+            # Conftest solo puede leer JSON. Asi que convierte el plan binario a JSON
+            - name: Exportar el plan a JSON (plan.json) para que Conftest pueda leerlo
+              run: terraform -chdir=iac/terraform show -json tfplan > plan.json
+            # Si el plan falla o viola alguna regla, este paso falla y se detiene el despliegue
+            - name: Validar el plan con las politicas de OPA 
+              run: docker run --rm -v "$PWD":/project -w /project openpolicyagent/conftest:v0.56.0 test plan.json --policy iac/opa
+
             - name: Aplicar plan de Terraform
               run: terraform -chdir=iac/terraform apply -input=false -auto-approve tfplan
             - name: Obtener salidas de Terraform
