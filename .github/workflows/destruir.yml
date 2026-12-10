@@ -47,3 +47,9 @@ jobs:
             - run: terraform -chdir=iac/terraform init -backend-config="bucket=${{vars.TF_STATE_BUCKET}}" -backend-config="region=${{vars.AWS_REGION}}"
             - run: terraform -chdir=iac/terraform apply -input=false -auto-approve $TF_VARS
             - run: terraform -chdir=iac/terraform destroy -input=false -auto-approve $TF_VARS
+
+            - name: Borrar las copias de respaldos en la region secundaria
+              run: |
+                  for arn in $(aws rds describe-db-instance-automated-backups --region sa-east-1 --query "DBInstanceAutomatedBackups[?ends_with(DBInstanceIdentifier, '-postgres')].DBInstanceAutomatedBackupsArn" --output text); do
+                      aws rds delete-db-instance-automated-backup --region sa-east-1 --db-instance-automated-backups-arn "$arn"
+                  done

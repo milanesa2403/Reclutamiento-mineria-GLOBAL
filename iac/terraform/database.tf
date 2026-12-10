@@ -153,6 +153,13 @@ resource "aws_db_instance" "restaurada" {
   }
 }
 
+resource "aws_db_instance_automated_backups_replication" "copia" {
+  provider               = aws.replica
+  source_db_instance_arn = aws_db_instance.main.arn
+  kms_key_id             = aws_kms_key.replica.arn
+  retention_period       = var.db_backup_days
+}
+
 locals {
   db_activa = var.restaurar_bd ? aws_db_instance.restaurada[0] : aws_db_instance.main
 }
