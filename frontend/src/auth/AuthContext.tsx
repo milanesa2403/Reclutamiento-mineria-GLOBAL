@@ -1,23 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { api, EVENTO_SESION_EXPIRADA, textoError, getStatus } from '../api/client.ts'
 import { obtenerMiPerfil } from '../api/postulante.ts'
-import { obtenerMiSolicitud, type EstadoEmpresa } from '../api/empresa.ts'
+import { obtenerPerfilEmpresa } from '../api/empresa.ts'
 import { cerrarSesionCognito, haySesionGuardada, tokenVigente } from './cognito.ts'
-import {
-    homeFor,
-    prefijoDe,
-    RUTA_COMPLETAR_PERFIL,
-    RUTA_COMPLETAR_REGISTRO,
-    RUTA_SOLICITUD_EMPRESA,
-    type Rol,
-} from './session.ts'
+import { homeFor, RUTA_COMPLETAR_REGISTRO, type Rol } from './session.ts'
 
 export interface Sesion {
     rol: Rol
     correo: string
     nombre: string
-    perfilCompleto: boolean
-    estadoEmpresa: EstadoEmpresa | null
 }
 
 export type EstadoAuth =
@@ -55,34 +46,23 @@ async function quienSoy(): Promise<Yo> {
 
 async function cargarSesion(rol: Rol, correo: string): Promise<Sesion> {
     try {
-        switch (rol) {
-            case 'POSTULANTE': {
-                const perfil = await obtenerMiPerfil()
-                return {
-                    rol,
-                    correo,
-                    nombre: `${perfil.nombres} ${perfil.apellidos}`.trim(),
-                    perfilCompleto: perfil.perfilCompleto,
-                    estadoEmpresa: null,
-                }
-            }
-            case 'EMPRESA': {
-                const solicitud = await obtenerMiSolicitud()
-                return { rol, correo, nombre: solicitud.razonSocial, perfilCompleto: true, estadoEmpresa: solicitud.estado }
-            }
-            case 'ADMINISTRADOR':
-                return { rol, correo, nombre: 'Administrador', perfilCompleto: true, estadoEmpresa: null }
+        if (rol === 'EMPRESA') {
+            const empresa = await obtenerPerfilEmpresa()
+            return { rol, correo, nombre: empresa.razonSocial }
+        }
+        if (rol === 'POSTULANTE') {
+            const perfil = await obtenerMiPerfil()
+            return { rol, correo, nombre: `${perfil.nombres} ${perfil.apellidos}`.trim() }
         }
     } catch (error) {
         if (getStatus(error) === 401) throw new SesionInvalida()
         throw error
     }
+    throw new Error('Esta cuenta no tiene un tipo de usuario válido.')
 }
 
 export function destinoPara(sesion: Sesion, rutaPedida?: string): string {
-    if (sesion.rol === 'POSTULANTE' && !sesion.perfilCompleto) return RUTA_COMPLETAR_PERFIL
-    if (sesion.rol === 'EMPRESA' && sesion.estadoEmpresa !== 'APROBADA') return RUTA_SOLICITUD_EMPRESA
-    if (rutaPedida && rutaPedida.startsWith(prefijoDe(sesion.rol))) return rutaPedida
+    if (rutaPedida && rutaPedida.startsWith(homeFor(sesion.rol))) return rutaPedida
     return homeFor(sesion.rol)
 }
 

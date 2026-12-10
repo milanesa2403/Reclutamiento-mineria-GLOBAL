@@ -1,6 +1,5 @@
 package com.mineria.reclutamiento.modules.empresa.service;
 
-import com.mineria.reclutamiento.core.exception.ForbiddenException;
 import com.mineria.reclutamiento.core.exception.ResourceNotFoundException;
 import com.mineria.reclutamiento.modules.auth.entity.Usuario;
 import com.mineria.reclutamiento.modules.auth.repository.UsuarioRepository;
@@ -25,7 +24,7 @@ public class EmpresaActual {
         this.representanteRepository = representanteRepository;
     }
 
-    public record Contexto(Usuario usuario, Empresa empresa) {
+    public record Contexto(Usuario usuario, Empresa empresa, Representante representante) {
     }
 
     public Contexto obtener(String correo) {
@@ -35,15 +34,6 @@ public class EmpresaActual {
                 .orElseThrow(() -> new ResourceNotFoundException("Tu cuenta no tiene datos personales registrados"));
         Representante representante = representanteRepository.findByPersona_IdPersona(persona.getIdPersona())
                 .orElseThrow(() -> new ResourceNotFoundException("Tu cuenta no está vinculada a una empresa"));
-        return new Contexto(usuario, representante.getEmpresa());
-    }
-
-    public Contexto obtenerAprobada(String correo) {
-        Contexto ctx = obtener(correo);
-        if (!ctx.empresa().estaAprobada()) {
-            throw new ForbiddenException(
-                    "Tu empresa aún no está aprobada: podrás gestionar convocatorias cuando el administrador apruebe tu solicitud.");
-        }
-        return ctx;
+        return new Contexto(usuario, representante.getEmpresa(), representante);
     }
 }

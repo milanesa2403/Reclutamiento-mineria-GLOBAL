@@ -10,7 +10,6 @@ import static org.mockito.Mockito.verify;
 
 import com.mineria.reclutamiento.core.exception.BadRequestException;
 import com.mineria.reclutamiento.modules.documento.entity.TipoDocumento;
-import com.mineria.reclutamiento.modules.documento.repository.DocumentoRepository;
 import com.mineria.reclutamiento.modules.documento.storage.AlmacenamientoArchivos;
 import com.mineria.reclutamiento.core.config.AwsProperties;
 import java.nio.charset.StandardCharsets;
@@ -33,7 +32,7 @@ class DocumentoServiceTest {
     @BeforeEach
     void setUp() {
         almacenamiento = mock(AlmacenamientoArchivos.class);
-        service = new DocumentoService(almacenamiento, mock(DocumentoRepository.class),
+        service = new DocumentoService(almacenamiento,
                 new AwsProperties("us-east-2", "bucket-prueba", "", "cvs", 300));
     }
 
@@ -80,9 +79,9 @@ class DocumentoServiceTest {
     @Test
     void laClaveLaGeneraElBackend_conUuid_ySinElNombreDelCliente() {
         var validado = service.validar(archivo("../../malicioso.pdf", "application/pdf", PDF), PERMITIDOS);
-        String clave = service.subirAlAlmacenamiento(42L, TipoDocumento.ACREDITACION_EMPRESA, validado);
+        String clave = service.subirAlAlmacenamiento(42L, TipoDocumento.CV, validado);
 
-        assertThat(clave).matches("cvs/acreditacion_empresa/42/[0-9a-f-]{36}\\.pdf");
+        assertThat(clave).matches("cvs/cv/42/[0-9a-f-]{36}\\.pdf");
         assertThat(clave).doesNotContain("malicioso").doesNotContain("..");
         verify(almacenamiento).subir(eq(clave), eq(PDF), eq("application/pdf"));
         assertThat(validado.hashSha256()).hasSize(64);

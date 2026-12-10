@@ -1,10 +1,7 @@
 package com.mineria.reclutamiento.modules.documento.service;
 
 import com.mineria.reclutamiento.core.exception.BadRequestException;
-import com.mineria.reclutamiento.modules.auth.entity.Usuario;
-import com.mineria.reclutamiento.modules.documento.entity.Documento;
 import com.mineria.reclutamiento.modules.documento.entity.TipoDocumento;
-import com.mineria.reclutamiento.modules.documento.repository.DocumentoRepository;
 import com.mineria.reclutamiento.modules.documento.storage.AlmacenamientoArchivos;
 import com.mineria.reclutamiento.core.config.AwsProperties;
 import java.io.IOException;
@@ -30,13 +27,10 @@ public class DocumentoService {
     public static final String JPEG = "image/jpeg";
 
     private final AlmacenamientoArchivos almacenamiento;
-    private final DocumentoRepository documentoRepository;
     private final AwsProperties props;
 
-    public DocumentoService(AlmacenamientoArchivos almacenamiento, DocumentoRepository documentoRepository,
-                            AwsProperties props) {
+    public DocumentoService(AlmacenamientoArchivos almacenamiento, AwsProperties props) {
         this.almacenamiento = almacenamiento;
-        this.documentoRepository = documentoRepository;
         this.props = props;
     }
 
@@ -74,10 +68,6 @@ public class DocumentoService {
         return clave;
     }
 
-    public Documento registrar(Usuario propietario, TipoDocumento tipo, ArchivoValidado archivo, String clave) {
-        return documentoRepository.save(new Documento(propietario, tipo, archivo.nombreOriginal(), archivo.tipoMime(),
-                archivo.contenido().length, archivo.hashSha256(), clave));
-    }
 
     public void borrarArchivo(String clave) {
         try {
@@ -92,9 +82,6 @@ public class DocumentoService {
         almacenamiento.eliminar(clave);
     }
 
-    public String urlFirmada(Documento documento) {
-        return urlFirmada(documento.getClaveAlmacenamiento());
-    }
 
     public String urlFirmada(String clave) {
         return almacenamiento.urlFirmada(clave, props.urlFirmadaSegundos());

@@ -26,9 +26,6 @@ spring:
 
   flyway:
     enabled: true
-    out-of-order: true
-    baseline-on-migrate: true
-    baseline-version: 1
 
 server:
   port: 8080
@@ -47,5 +44,3 @@ app:
   cognito:
     issuer-uri: ${COGNITO_ISSUER_URI:}
     client-id: ${COGNITO_CLIENT_ID:}
-  empresas:
-    dias-limite-documento: 15
