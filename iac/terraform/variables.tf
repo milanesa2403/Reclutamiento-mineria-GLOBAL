@@ -11,9 +11,14 @@ variable "replica_region" {
 }
 
 variable "environment" {
-  description = "Nombre del entorno"
+  description = "Ambiente que se despliega: qa o prod"
   type        = string
-  default     = "dev"
+  default     = "prod"
+
+  validation {
+    condition     = contains(["qa", "prod"], var.environment)
+    error_message = "El ambiente debe ser qa o prod."
+  }
 }
 
 variable "name_prefix" {
@@ -28,40 +33,10 @@ variable "vpc_cidr" {
   default     = "10.0.0.0/16"
 }
 
-variable "instance_type" {
-  description = "Tipo de instancia EC2"
-  type        = string
-  default     = "c6i.large"
-}
-
-variable "asg_min_size" {
-  description = "Numero minimo de instancias"
-  type        = number
-  default     = 2
-}
-
-variable "asg_max_size" {
-  description = "Numero maximo de instancias"
-  type        = number
-  default     = 12
-}
-
-variable "asg_desired_capacity" {
-  description = "Numero inicial de instancias"
-  type        = number
-  default     = 2
-}
-
 variable "cpu_scale_target" {
   description = "Porcentaje de CPU a partir del cual se agrega una instancia"
   type        = number
   default     = 70
-}
-
-variable "db_instance_class" {
-  description = "Clase de instancia de RDS"
-  type        = string
-  default     = "db.m6g.large"
 }
 
 variable "db_engine_version" {
@@ -80,12 +55,6 @@ variable "db_deletion_protection" {
   description = "Proteccion contra borrado de RDS"
   type        = bool
   default     = true
-}
-
-variable "db_max_connections_alarm" {
-  description = "Conexiones de RDS que disparan la alarma"
-  type        = number
-  default     = 700
 }
 
 variable "deletion_protection" {
@@ -110,6 +79,28 @@ variable "log_retention_days" {
   description = "Dias de retencion de los logs de CloudWatch"
   type        = number
   default     = 365
+}
+
+locals {
+  ambientes = {
+    qa = {
+      instance_type            = "t3.small"
+      asg_min_size             = 1
+      asg_max_size             = 3
+      asg_desired_capacity     = 1
+      db_instance_class        = "db.t4g.micro"
+      db_max_connections_alarm = 64
+    }
+    prod = {
+      instance_type            = "c6i.large"
+      asg_min_size             = 2
+      asg_max_size             = 12
+      asg_desired_capacity     = 2
+      db_instance_class        = "db.m6g.large"
+      db_max_connections_alarm = 700
+    }
+  }
+  ambiente = local.ambientes[var.environment]
 }
 
 locals {
