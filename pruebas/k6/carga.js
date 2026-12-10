@@ -8,11 +8,11 @@ const usuarios = (total) => Math.ceil(total / PARTES);
 export const options = {
   discardResponseBodies: true,
   stages: [
-    { duration: '3m', target: usuarios(1000) },
-    { duration: '3m', target: usuarios(2500) },
-    { duration: '3m', target: usuarios(5000) },
-    { duration: '3m', target: usuarios(7500) },
-    { duration: '3m', target: usuarios(10000) },
+    { duration: '5m', target: usuarios(1000) },
+    { duration: '5m', target: usuarios(2500) },
+    { duration: '5m', target: usuarios(5000) },
+    { duration: '5m', target: usuarios(7500) },
+    { duration: '5m', target: usuarios(10000) },
     { duration: '5m', target: usuarios(10000) },
     { duration: '1m', target: 0 },
   ],
