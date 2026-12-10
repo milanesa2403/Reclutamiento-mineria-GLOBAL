@@ -135,6 +135,14 @@ resource "aws_security_group" "endpoints" {
     security_groups = [aws_security_group.lambda.id]
   }
 
+    ingress {
+    description     = "HTTPS desde las EC2"
+    from_port       = 443
+    to_port         = 443
+    protocol        = "tcp"
+    security_groups = [aws_security_group.web.id]
+  }
+
   tags = {
     Name = "${local.name}-endpoints-sg"
   }
