@@ -1,5 +1,5 @@
 - name: Desplegar backend en las instancias EC2
-  hosts: web
+  hosts: "ambiente_{{ lookup('env', 'AMBIENTE') | default('qa', true) }}"
   serial: 1
   gather_facts: false
   become: true
