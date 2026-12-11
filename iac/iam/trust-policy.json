@@ -11,8 +11,10 @@
         "StringEquals": {
           "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
           "token.actions.githubusercontent.com:sub": [
-            "repo:OWNER@OWNER_ID/REPO@REPO_ID:environment:dev",
-            "repo:OWNER/REPO:environment:dev"
+            "repo:OWNER@OWNER_ID/REPO@REPO_ID:environment:qa",
+            "repo:OWNER@OWNER_ID/REPO@REPO_ID:environment:prod",
+            "repo:OWNER/REPO:environment:qa",
+            "repo:OWNER/REPO:environment:prod"
           ]
         }
       }
