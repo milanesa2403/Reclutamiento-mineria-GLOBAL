@@ -18,9 +18,9 @@ permissions:
     contents: read
 
 env:
-    AMBIENTE: ${{github.ref == 'refs/heads/main' && 'prod' || 'qa'}}
+    AMBIENTE: ${{github.ref == 'refs/heads/main' && 'prod' || startsWith(github.ref, 'refs/heads/releases/') && 'qa' || 'dev'}}
     TF_VARS: >-
-        -var=environment=${{github.ref == 'refs/heads/main' && 'prod' || 'qa'}}
+        -var=environment=${{github.ref == 'refs/heads/main' && 'prod' || startsWith(github.ref, 'refs/heads/releases/') && 'qa' || 'dev'}}
         -var=aws_region=${{vars.AWS_REGION}}
         -var=dominio=${{vars.DOMINIO}}
         -var=restaurar_bd=${{vars.RESTAURAR_BD || 'false'}}
@@ -114,8 +114,8 @@ jobs:
     Publicar-Infraestructura:
         runs-on: ubuntu-latest
         needs: [Probar-Backend, Construir-Frontend, Validar-Infraestructura, Aprobar-Produccion]
-        if: ${{!cancelled() && !failure() && github.event_name == 'push' && (github.ref == 'refs/heads/development' || github.ref == 'refs/heads/main')}}
-        environment: ${{github.ref == 'refs/heads/main' && 'prod' || 'qa'}}
+        if: ${{!cancelled() && !failure() && github.event_name == 'push' && (github.ref == 'refs/heads/development' || startsWith(github.ref, 'refs/heads/releases/') || github.ref == 'refs/heads/main')}}
+        environment: ${{github.ref == 'refs/heads/main' && 'prod' || startsWith(github.ref, 'refs/heads/releases/') && 'qa' || 'dev'}}
         permissions:
             contents: read
             id-token: write
@@ -197,7 +197,7 @@ jobs:
         runs-on: ubuntu-latest
         needs: Publicar-Infraestructura
         if: ${{!cancelled() && needs.Publicar-Infraestructura.result == 'success'}}
-        environment: ${{github.ref == 'refs/heads/main' && 'prod' || 'qa'}}
+        environment: ${{github.ref == 'refs/heads/main' && 'prod' || startsWith(github.ref, 'refs/heads/releases/') && 'qa' || 'dev'}}
         permissions:
             contents: read
             id-token: write
@@ -224,7 +224,7 @@ jobs:
         runs-on: ubuntu-latest
         needs: [Publicar-Infraestructura, Publicar-Backend]
         if: ${{!cancelled() && needs.Publicar-Backend.result == 'success'}}
-        environment: ${{github.ref == 'refs/heads/main' && 'prod' || 'qa'}}
+        environment: ${{github.ref == 'refs/heads/main' && 'prod' || startsWith(github.ref, 'refs/heads/releases/') && 'qa' || 'dev'}}
         permissions:
             contents: read
             id-token: write
@@ -253,7 +253,7 @@ jobs:
         runs-on: ubuntu-latest
         needs: Publicar-Infraestructura
         if: ${{!cancelled() && needs.Publicar-Infraestructura.result == 'success'}}
-        environment: ${{github.ref == 'refs/heads/main' && 'prod' || 'qa'}}
+        environment: ${{github.ref == 'refs/heads/main' && 'prod' || startsWith(github.ref, 'refs/heads/releases/') && 'qa' || 'dev'}}
         permissions:
             contents: read
             id-token: write
