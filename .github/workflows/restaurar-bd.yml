@@ -6,10 +6,11 @@ on:
     workflow_dispatch:
         inputs:
             ambiente:
-                description: 'Ambiente: qa desde la rama development, prod desde la rama main'
+                description: 'Ambiente: dev desde la rama development, qa desde una rama releases, prod desde la rama main'
                 required: true
                 type: choice
                 options:
+                    - dev
                     - qa
                     - prod
             accion:
@@ -26,7 +27,7 @@ permissions:
 
 jobs:
     Cambiar-Base-de-Datos:
-        if: (inputs.ambiente == 'qa' && github.ref == 'refs/heads/development') || (inputs.ambiente == 'prod' && github.ref == 'refs/heads/main')
+        if: (inputs.ambiente == 'dev' && github.ref == 'refs/heads/development') || (inputs.ambiente == 'qa' && startsWith(github.ref, 'refs/heads/releases/')) || (inputs.ambiente == 'prod' && github.ref == 'refs/heads/main')
         runs-on: ubuntu-latest
         environment: ${{inputs.ambiente}}
         env:

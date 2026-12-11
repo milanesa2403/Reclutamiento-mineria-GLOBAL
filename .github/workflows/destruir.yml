@@ -6,10 +6,11 @@ on:
     workflow_dispatch:
         inputs:
             ambiente:
-                description: 'Ambiente a destruir: qa desde la rama development, prod desde la rama main'
+                description: 'Ambiente a destruir: dev desde la rama development, qa desde una rama releases, prod desde la rama main'
                 required: true
                 type: choice
                 options:
+                    - dev
                     - qa
                     - prod
             confirmar:
@@ -22,7 +23,7 @@ permissions:
 
 jobs:
     Terraform-Destroy:
-        if: github.event.inputs.confirmar == 'destroy' && ((inputs.ambiente == 'qa' && github.ref == 'refs/heads/development') || (inputs.ambiente == 'prod' && github.ref == 'refs/heads/main'))
+        if: github.event.inputs.confirmar == 'destroy' && ((inputs.ambiente == 'dev' && github.ref == 'refs/heads/development') || (inputs.ambiente == 'qa' && startsWith(github.ref, 'refs/heads/releases/')) || (inputs.ambiente == 'prod' && github.ref == 'refs/heads/main'))
         runs-on: ubuntu-latest
         environment: ${{inputs.ambiente}}
         env:

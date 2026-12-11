@@ -11,13 +11,13 @@ variable "replica_region" {
 }
 
 variable "environment" {
-  description = "Ambiente que se despliega: qa o prod"
+  description = "Ambiente que se despliega: dev, qa o prod"
   type        = string
   default     = "prod"
 
   validation {
-    condition     = contains(["qa", "prod"], var.environment)
-    error_message = "El ambiente debe ser qa o prod."
+    condition     = contains(["dev", "qa", "prod"], var.environment)
+    error_message = "El ambiente debe ser dev, qa o prod."
   }
 }
 
@@ -83,6 +83,15 @@ variable "log_retention_days" {
 
 locals {
   ambientes = {
+    dev = {
+      instance_type            = "t3.small"
+      asg_min_size             = 1
+      asg_max_size             = 2
+      asg_desired_capacity     = 1
+      db_instance_class        = "db.t4g.micro"
+      db_max_connections_alarm = 64
+      db_multi_az              = false
+    }
     qa = {
       instance_type            = "t3.small"
       asg_min_size             = 1

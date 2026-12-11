@@ -1,0 +1,214 @@
+[1mProject:[22m main
+
+ [4mName[24m                                                                   [4mMonthly Qty[24m  [4mUnit[24m                        [4mMonthly Cost[24m   
+                                                                                                                                
+ [1maws_db_instance.main[22m                                                                                                           
+ [2m├─[22m Database instance (on-demand, Multi-AZ, db.t4g.micro)                       730  hours                             $23.36   
+ [2m├─[22m Storage (general purpose SSD, gp3)                                           20  GB                                 $4.60   
+ [2m├─[22m Additional backup storage                                   Monthly cost depends on usage: $0.095 per GB                    
+ [2m└─[22m Performance Insights API                                    Monthly cost depends on usage: $0.01 per 1000 requests          
+                                                                                                                                
+ [1maws_autoscaling_group.web[22m                                                                                                      
+ [2m└─[22m aws_launch_template.web                                                                                                     
+ [2m   ├─[22m Instance usage (Linux/UNIX, on-demand, t3.small)                         730  hours                             $15.18   
+ [2m   ├─[22m EC2 detailed monitoring                                                    7  metrics                            $2.10   
+ [2m   └─[22m block_device_mapping[0]                                                                                                  
+ [2m      └─[22m Storage (general purpose SSD, gp3)                                     30  GB                                 $2.40   
+                                                                                                                                
+ [1maws_lb.main[22m                                                                                                                    
+ [2m├─[22m Application load balancer                                                   730  hours                             $16.43   
+ [2m└─[22m Load balancer capacity units                                Monthly cost depends on usage: $5.84 per LCU                    
+                                                                                                                                
+ [1maws_vpc_endpoint.secretsmanager[22m                                                                                                
+ [2m├─[22m Data processed (first 1PB)                                  Monthly cost depends on usage: $0.01 per GB                     
+ [2m└─[22m Endpoint (Interface)                                                        730  hours                              $7.30   
+                                                                                                                                
+ [1maws_wafv2_web_acl.waf_alb[22m                                                                                                      
+ [2m├─[22m Web ACL usage                                                                 1  months                             $5.00   
+ [2m├─[22m Rules                                                                         1  rules                              $1.00   
+ [2m└─[22m Requests                                                    Monthly cost depends on usage: $0.60 per 1M requests            
+                                                                                                                                
+ [1maws_cloudwatch_dashboard.main[22m                                                                                                  
+ [2m└─[22m Dashboard                                                                     1  months                             $3.00   
+                                                                                                                                
+ [1maws_kms_key.main[22m                                                                                                               
+ [2m├─[22m Customer master key                                                           1  months                             $1.00   
+ [2m├─[22m Requests                                                    Monthly cost depends on usage: $0.03 per 10k requests           
+ [2m├─[22m ECC GenerateDataKeyPair requests                            Monthly cost depends on usage: $0.10 per 10k requests           
+ [2m└─[22m RSA GenerateDataKeyPair requests                            Monthly cost depends on usage: $0.10 per 10k requests           
+                                                                                                                                
+ [1maws_kms_key.replica[22m                                                                                                            
+ [2m├─[22m Customer master key                                                           1  months                             $1.00   
+ [2m├─[22m Requests                                                    Monthly cost depends on usage: $0.03 per 10k requests           
+ [2m├─[22m ECC GenerateDataKeyPair requests                            Monthly cost depends on usage: $0.10 per 10k requests           
+ [2m└─[22m RSA GenerateDataKeyPair requests                            Monthly cost depends on usage: $0.10 per 10k requests           
+                                                                                                                                
+ [1maws_cloudwatch_metric_alarm.errors_5xx[22m                                                                                         
+ [2m└─[22m Standard resolution                                                           3  alarm metrics                      $0.30   
+                                                                                                                                
+ [1maws_cloudwatch_metric_alarm.dlq["cv"][22m                                                                                          
+ [2m└─[22m Standard resolution                                                           1  alarm metrics                      $0.10   
+                                                                                                                                
+ [1maws_cloudwatch_metric_alarm.latency_p95[22m                                                                                        
+ [2m└─[22m Standard resolution                                                           1  alarm metrics                      $0.10   
+                                                                                                                                
+ [1maws_cloudwatch_metric_alarm.simple["conexiones-base-datos"][22m                                                                    
+ [2m└─[22m Standard resolution                                                           1  alarm metrics                      $0.10   
+                                                                                                                                
+ [1maws_cloudwatch_metric_alarm.simple["cpu-aplicacion-alta"][22m                                                                      
+ [2m└─[22m Standard resolution                                                           1  alarm metrics                      $0.10   
+                                                                                                                                
+ [1maws_cloudwatch_metric_alarm.simple["cpu-base-datos-alta"][22m                                                                      
+ [2m└─[22m Standard resolution                                                           1  alarm metrics                      $0.10   
+                                                                                                                                
+ [1maws_cloudwatch_metric_alarm.simple["objetivos-no-saludables"][22m                                                                  
+ [2m└─[22m Standard resolution                                                           1  alarm metrics                      $0.10   
+                                                                                                                                
+ [1maws_cloudwatch_metric_alarm.storage_db[22m                                                                                         
+ [2m└─[22m Standard resolution                                                           1  alarm metrics                      $0.10   
+                                                                                                                                
+ [1maws_cloudfront_distribution.frontend[22m                                                                                           
+ [2m├─[22m Invalidation requests (first 1k)                            Monthly cost depends on usage: $0.00 per paths                  
+ [2m└─[22m US, Mexico, Canada                                                                                                          
+ [2m   ├─[22m Data transfer out to internet (first 10TB)               Monthly cost depends on usage: $0.085 per GB                    
+ [2m   ├─[22m Data transfer out to origin                              Monthly cost depends on usage: $0.02 per GB                     
+ [2m   ├─[22m HTTP requests                                            Monthly cost depends on usage: $0.0075 per 10k requests         
+ [2m   └─[22m HTTPS requests                                           Monthly cost depends on usage: $0.01 per 10k requests           
+                                                                                                                                
+ [1maws_cloudfront_function.spa[22m                                                                                                    
+ [2m└─[22m Total number of invocations                                 Monthly cost depends on usage: $0.10 per 1M invocations         
+                                                                                                                                
+ [1maws_cloudtrail.main[22m                                                                                                            
+ [2m├─[22m Management events (additional copies)                       Monthly cost depends on usage: $2.00 per 100k events            
+ [2m└─[22m Data events                                                 Monthly cost depends on usage: $0.10 per 100k events            
+                                                                                                                                
+ [1maws_cloudwatch_log_group.flow_logs[22m                                                                                             
+ [2m├─[22m Data ingested                                               Monthly cost depends on usage: $0.50 per GB                     
+ [2m├─[22m Archival Storage                                            Monthly cost depends on usage: $0.03 per GB                     
+ [2m└─[22m Insights queries data scanned                               Monthly cost depends on usage: $0.005 per GB                    
+                                                                                                                                
+ [1maws_cloudwatch_log_group.lambda["procesar-cv"][22m                                                                                 
+ [2m├─[22m Data ingested                                               Monthly cost depends on usage: $0.50 per GB                     
+ [2m├─[22m Archival Storage                                            Monthly cost depends on usage: $0.03 per GB                     
+ [2m└─[22m Insights queries data scanned                               Monthly cost depends on usage: $0.005 per GB                    
+                                                                                                                                
+ [1maws_cloudwatch_log_group.rds["postgresql"][22m                                                                                     
+ [2m├─[22m Data ingested                                               Monthly cost depends on usage: $0.50 per GB                     
+ [2m├─[22m Archival Storage                                            Monthly cost depends on usage: $0.03 per GB                     
+ [2m└─[22m Insights queries data scanned                               Monthly cost depends on usage: $0.005 per GB                    
+                                                                                                                                
+ [1maws_cloudwatch_log_group.rds["upgrade"][22m                                                                                        
+ [2m├─[22m Data ingested                                               Monthly cost depends on usage: $0.50 per GB                     
+ [2m├─[22m Archival Storage                                            Monthly cost depends on usage: $0.03 per GB                     
+ [2m└─[22m Insights queries data scanned                               Monthly cost depends on usage: $0.005 per GB                    
+                                                                                                                                
+ [1maws_cloudwatch_log_group.trail[22m                                                                                                 
+ [2m├─[22m Data ingested                                               Monthly cost depends on usage: $0.50 per GB                     
+ [2m├─[22m Archival Storage                                            Monthly cost depends on usage: $0.03 per GB                     
+ [2m└─[22m Insights queries data scanned                               Monthly cost depends on usage: $0.005 per GB                    
+                                                                                                                                
+ [1maws_cloudwatch_log_group.waf_alb[22m                                                                                               
+ [2m├─[22m Data ingested                                               Monthly cost depends on usage: $0.50 per GB                     
+ [2m├─[22m Archival Storage                                            Monthly cost depends on usage: $0.03 per GB                     
+ [2m└─[22m Insights queries data scanned                               Monthly cost depends on usage: $0.005 per GB                    
+                                                                                                                                
+ [1maws_cloudwatch_log_group.web[22m                                                                                                   
+ [2m├─[22m Data ingested                                               Monthly cost depends on usage: $0.50 per GB                     
+ [2m├─[22m Archival Storage                                            Monthly cost depends on usage: $0.03 per GB                     
+ [2m└─[22m Insights queries data scanned                               Monthly cost depends on usage: $0.005 per GB                    
+                                                                                                                                
+ [1maws_ecr_repository.backend[22m                                                                                                     
+ [2m└─[22m Storage                                                     not found                                                       
+                                                                                                                                
+ [1maws_lambda_function.procesar_cv[22m                                                                                                
+ [2m├─[22m Requests                                                    Monthly cost depends on usage: $0.20 per 1M requests            
+ [2m├─[22m Ephemeral storage                                           Monthly cost depends on usage: $0.0000000309 per GB-seconds     
+ [2m└─[22m Duration (first 6B)                                         Monthly cost depends on usage: $0.0000166667 per GB-seconds     
+                                                                                                                                
+ [1maws_s3_bucket.ansible[22m                                                                                                          
+ [2m└─[22m Standard                                                                                                                    
+ [2m   ├─[22m Storage                                                  Monthly cost depends on usage: $0.023 per GB                    
+ [2m   ├─[22m PUT, COPY, POST, LIST requests                           Monthly cost depends on usage: $0.005 per 1k requests           
+ [2m   ├─[22m GET, SELECT, and all other requests                      Monthly cost depends on usage: $0.0004 per 1k requests          
+ [2m   ├─[22m Select data scanned                                      Monthly cost depends on usage: $0.002 per GB                    
+ [2m   └─[22m Select data returned                                     Monthly cost depends on usage: $0.0007 per GB                   
+                                                                                                                                
+ [1maws_s3_bucket.cvs[22m                                                                                                              
+ [2m└─[22m Standard                                                                                                                    
+ [2m   ├─[22m Storage                                                  Monthly cost depends on usage: $0.023 per GB                    
+ [2m   ├─[22m PUT, COPY, POST, LIST requests                           Monthly cost depends on usage: $0.005 per 1k requests           
+ [2m   ├─[22m GET, SELECT, and all other requests                      Monthly cost depends on usage: $0.0004 per 1k requests          
+ [2m   ├─[22m Select data scanned                                      Monthly cost depends on usage: $0.002 per GB                    
+ [2m   └─[22m Select data returned                                     Monthly cost depends on usage: $0.0007 per GB                   
+                                                                                                                                
+ [1maws_s3_bucket.cvs_replica[22m                                                                                                      
+ [2m└─[22m Standard                                                                                                                    
+ [2m   ├─[22m Storage                                                  Monthly cost depends on usage: $0.0405 per GB                   
+ [2m   ├─[22m PUT, COPY, POST, LIST requests                           Monthly cost depends on usage: $0.007 per 1k requests           
+ [2m   ├─[22m GET, SELECT, and all other requests                      Monthly cost depends on usage: $0.00056 per 1k requests         
+ [2m   ├─[22m Select data scanned                                      Monthly cost depends on usage: $0.004 per GB                    
+ [2m   └─[22m Select data returned                                     Monthly cost depends on usage: $0.0014 per GB                   
+                                                                                                                                
+ [1maws_s3_bucket.frontend[22m                                                                                                         
+ [2m└─[22m Standard                                                                                                                    
+ [2m   ├─[22m Storage                                                  Monthly cost depends on usage: $0.023 per GB                    
+ [2m   ├─[22m PUT, COPY, POST, LIST requests                           Monthly cost depends on usage: $0.005 per 1k requests           
+ [2m   ├─[22m GET, SELECT, and all other requests                      Monthly cost depends on usage: $0.0004 per 1k requests          
+ [2m   ├─[22m Select data scanned                                      Monthly cost depends on usage: $0.002 per GB                    
+ [2m   └─[22m Select data returned                                     Monthly cost depends on usage: $0.0007 per GB                   
+                                                                                                                                
+ [1maws_s3_bucket.logs[22m                                                                                                             
+ [2m└─[22m Standard                                                                                                                    
+ [2m   ├─[22m Storage                                                  Monthly cost depends on usage: $0.023 per GB                    
+ [2m   ├─[22m PUT, COPY, POST, LIST requests                           Monthly cost depends on usage: $0.005 per 1k requests           
+ [2m   ├─[22m GET, SELECT, and all other requests                      Monthly cost depends on usage: $0.0004 per 1k requests          
+ [2m   ├─[22m Select data scanned                                      Monthly cost depends on usage: $0.002 per GB                    
+ [2m   └─[22m Select data returned                                     Monthly cost depends on usage: $0.0007 per GB                   
+                                                                                                                                
+ [1maws_s3_bucket.trail[22m                                                                                                            
+ [2m└─[22m Standard                                                                                                                    
+ [2m   ├─[22m Storage                                                  Monthly cost depends on usage: $0.023 per GB                    
+ [2m   ├─[22m PUT, COPY, POST, LIST requests                           Monthly cost depends on usage: $0.005 per 1k requests           
+ [2m   ├─[22m GET, SELECT, and all other requests                      Monthly cost depends on usage: $0.0004 per 1k requests          
+ [2m   ├─[22m Select data scanned                                      Monthly cost depends on usage: $0.002 per GB                    
+ [2m   └─[22m Select data returned                                     Monthly cost depends on usage: $0.0007 per GB                   
+                                                                                                                                
+ [1maws_sns_topic.alerts[22m                                                                                                           
+ [2m├─[22m API requests (over 1M)                                      Monthly cost depends on usage: $0.50 per 1M requests            
+ [2m├─[22m HTTP/HTTPS notifications (over 100k)                        Monthly cost depends on usage: $0.06 per 100k notifications     
+ [2m├─[22m Email/Email-JSON notifications (over 1k)                    Monthly cost depends on usage: $2.00 per 100k notifications     
+ [2m├─[22m Kinesis Firehose notifications                              Monthly cost depends on usage: $0.19 per 1M notifications       
+ [2m├─[22m Mobile Push notifications                                   Monthly cost depends on usage: $0.50 per 1M notifications       
+ [2m├─[22m MacOS notifications                                         Monthly cost depends on usage: $0.50 per 1M notifications       
+ [2m└─[22m SMS notifications (over 100)                                not found                                                       
+                                                                                                                                
+ [1maws_sns_topic.trail[22m                                                                                                            
+ [2m├─[22m API requests (over 1M)                                      Monthly cost depends on usage: $0.50 per 1M requests            
+ [2m├─[22m HTTP/HTTPS notifications (over 100k)                        Monthly cost depends on usage: $0.06 per 100k notifications     
+ [2m├─[22m Email/Email-JSON notifications (over 1k)                    Monthly cost depends on usage: $2.00 per 100k notifications     
+ [2m├─[22m Kinesis Firehose notifications                              Monthly cost depends on usage: $0.19 per 1M notifications       
+ [2m├─[22m Mobile Push notifications                                   Monthly cost depends on usage: $0.50 per 1M notifications       
+ [2m├─[22m MacOS notifications                                         Monthly cost depends on usage: $0.50 per 1M notifications       
+ [2m└─[22m SMS notifications (over 100)                                not found                                                       
+                                                                                                                                
+ [1maws_sqs_queue.cv[22m                                                                                                               
+ [2m└─[22m Requests                                                    Monthly cost depends on usage: $0.40 per 1M requests            
+                                                                                                                                
+ [1maws_sqs_queue.cv_dlq[22m                                                                                                           
+ [2m└─[22m Requests                                                    Monthly cost depends on usage: $0.40 per 1M requests            
+                                                                                                                                
+[1m OVERALL TOTAL[22m                                                                                                        $83.37 
+
+*Usage costs can be estimated by updating Infracost Cloud settings, see docs for other options.
+
+──────────────────────────────────
+150 cloud resources were detected:
+∙ 38 were estimated
+∙ 107 were free
+∙ 5 are not supported yet, rerun with --show-skipped to see details
+
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━━━┓
+┃ Project                                            ┃ Baseline cost ┃ Usage cost* ┃ Total cost ┃
+┣━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━╋━━━━━━━━━━━━┫
+┃ main                                               ┃           $83 ┃           - ┃        $83 ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━━┻━━━━━━━━━━━━━┻━━━━━━━━━━━━┛
