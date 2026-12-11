@@ -257,7 +257,7 @@ jobs:
                   role-to-assume: ${{vars.AWS_ROLE_ARN}}
                   aws-region: ${{vars.AWS_REGION}}
             - name: Sincronizar con S3
-              run: aws s3 sync dist "s3://${{needs.Publicar-Infraestructura.outputs.frontend_bucket}}" --delete --sse aws:kms
+              run: aws s3 sync dist "s3://${{needs.Publicar-Infraestructura.outputs.frontend_bucket}}" --delete
             - name: Crear invalidacion en CloudFront
               run: aws cloudfront create-invalidation --distribution-id "${{needs.Publicar-Infraestructura.outputs.cloudfront_id}}" --paths "/*"
 
