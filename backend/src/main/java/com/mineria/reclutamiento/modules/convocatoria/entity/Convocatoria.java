@@ -3,7 +3,6 @@ package com.mineria.reclutamiento.modules.convocatoria.entity;
 import com.mineria.reclutamiento.modules.auth.entity.Usuario;
 import com.mineria.reclutamiento.modules.empresa.entity.Empresa;
 import com.mineria.reclutamiento.modules.ubigeo.entity.Ubigeo;
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -14,13 +13,9 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 import org.hibernate.annotations.CreationTimestamp;
 
 @Entity
@@ -102,14 +97,6 @@ public class Convocatoria {
     @Column(name = "vacantes", nullable = false)
     private short vacantes = 1;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_busqueda")
-    private Busqueda busqueda;
-
-    @OneToMany(mappedBy = "convocatoria", cascade = CascadeType.ALL, orphanRemoval = true)
-    @OrderBy("id ASC")
-    private List<RequisitoCertificado> requisitosCertificado = new ArrayList<>();
-
     protected Convocatoria() {
     }
 
@@ -135,12 +122,6 @@ public class Convocatoria {
         this.estado = EstadoConvocatoria.CERRADA;
     }
 
-    public void reabrir() {
-        if (estado != EstadoConvocatoria.CERRADA) {
-            throw new IllegalStateException("Solo se puede reabrir una convocatoria cerrada");
-        }
-        this.estado = EstadoConvocatoria.PUBLICADA;
-    }
 
     public Long getId() { return id; }
     public Empresa getEmpresa() { return empresa; }
@@ -179,12 +160,5 @@ public class Convocatoria {
     public void setReferencia(String referencia) { this.referencia = referencia; }
     public short getVacantes() { return vacantes; }
     public void setVacantes(short vacantes) { this.vacantes = vacantes; }
-    public Busqueda getBusqueda() { return busqueda; }
-    public void setBusqueda(Busqueda busqueda) { this.busqueda = busqueda; }
-    public List<RequisitoCertificado> getRequisitosCertificado() { return requisitosCertificado; }
 
-    public void reemplazarRequisitos(List<RequisitoCertificado> nuevos) {
-        requisitosCertificado.clear();
-        requisitosCertificado.addAll(nuevos);
-    }
 }

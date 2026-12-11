@@ -3,29 +3,28 @@ package com.mineria.reclutamiento.modules.empresa.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import com.mineria.reclutamiento.core.exception.BadRequestException;
 import com.mineria.reclutamiento.core.exception.DuplicateResourceException;
-import com.mineria.reclutamiento.core.exception.ForbiddenException;
-import com.mineria.reclutamiento.modules.empresa.entity.EstadoEmpresa;
-import java.util.List;
 import com.mineria.reclutamiento.modules.auth.entity.Rol;
 import com.mineria.reclutamiento.modules.auth.entity.Usuario;
 import com.mineria.reclutamiento.modules.auth.repository.UsuarioRepository;
-import com.mineria.reclutamiento.modules.empresa.dto.request.EmpresaPerfilUpdateRequest;
 import com.mineria.reclutamiento.modules.empresa.dto.request.EmpresaRegistroRequest;
+import com.mineria.reclutamiento.modules.empresa.dto.response.EmpresaPerfilResponse;
 import com.mineria.reclutamiento.modules.empresa.entity.Empresa;
+import com.mineria.reclutamiento.modules.empresa.entity.EstadoEmpresa;
 import com.mineria.reclutamiento.modules.empresa.entity.Representante;
-import com.mineria.reclutamiento.modules.empresa.entity.SectorMinero;
 import com.mineria.reclutamiento.modules.empresa.repository.EmpresaRepository;
 import com.mineria.reclutamiento.modules.empresa.repository.RepresentanteRepository;
 import com.mineria.reclutamiento.modules.persona.dto.IdentidadPersona;
-import com.mineria.reclutamiento.modules.persona.entity.TipoDocumentoIdentidad;
 import com.mineria.reclutamiento.modules.persona.entity.Persona;
+import com.mineria.reclutamiento.modules.persona.entity.TipoDocumentoIdentidad;
 import com.mineria.reclutamiento.modules.persona.service.PersonaService;
+import com.mineria.reclutamiento.soporte.Datos;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -40,134 +39,85 @@ import org.mockito.quality.Strictness;
 @MockitoSettings(strictness = Strictness.LENIENT)
 class EmpresaServiceTest {
 
-    private static final String CORREO = "empresa@prueba.com";
+    static final String CORREO = "rrhh@minera.pe";
+    static final IdentidadPersona REP =
+            new IdentidadPersona("PE", TipoDocumentoIdentidad.DNI, "87654321", "LUIS", "PAZ");
 
     @Mock EmpresaRepository empresaRepository;
     @Mock RepresentanteRepository representanteRepository;
     @Mock SectorMineroService sectorMineroService;
     @Mock PersonaService personaService;
     @Mock UsuarioRepository usuarioRepository;
-    @Mock ActividadEmpresaService actividad;
+    @Mock EmpresaActual empresaActual;
 
     EmpresaService service;
-    Empresa empresa;
-    Persona persona;
-    Representante representante;
+    Usuario usuario;
 
     @BeforeEach
     void setUp() {
-        service = new EmpresaService(empresaRepository, representanteRepository, sectorMineroService,
-                personaService, usuarioRepository, actividad);
-
-        Usuario usuario = new Usuario(CORREO, Rol.EMPRESA);
-        empresa = new Empresa("20123456789", "MINERA OFICIAL S.A.", "Av. Original 1", "014445555",
-                "contacto@minera.pe", null);
-        empresa.setDescripcion("Descripción original");
-        empresa.setEstado(EstadoEmpresa.APROBADA);
-        persona = new Persona(3L, usuario, "12345678", "ANA", "RUIZ", "987654321", "Calle Rep 2");
-        representante = new Representante(1L, persona, empresa, "Jefe de RRHH");
-
-        when(usuarioRepository.findByCorreo(CORREO)).thenReturn(Optional.of(usuario));
-        when(personaService.obtenerPorUsuarioId(any())).thenReturn(persona);
-        when(representanteRepository.findByPersona_IdPersona(3L)).thenReturn(Optional.of(representante));
+        service = new EmpresaService(empresaRepository, representanteRepository, sectorMineroService, personaService,
+                usuarioRepository, empresaActual);
+        usuario = Datos.usuario(8L, CORREO, Rol.EMPRESA);
+        when(usuarioRepository.findById(8L)).thenReturn(Optional.of(usuario));
+        when(personaService.crearPersonaOficial(eq(REP), any(), any(), eq(usuario)))
+                .thenReturn(new Persona(20L, usuario, "87654321", "LUIS", "PAZ", "912345678", null));
     }
 
     @Test
-    void perfil_camposOmitidosNoSeBorran() {
-        EmpresaPerfilUpdateRequest request = new EmpresaPerfilUpdateRequest("Nueva descripción", null, null, null, null, null);
+    void laEmpresaQuedaAprobadaAlRegistrarse() {
+        service.registrarDatos(8L, CORREO, request("pe", " 20123456789 ", " Minera Andina "), REP);
 
-        service.actualizarPerfil(CORREO, request);
+        ArgumentCaptor<Empresa> empresa = ArgumentCaptor.forClass(Empresa.class);
+        verify(empresaRepository).save(empresa.capture());
+        assertThat(empresa.getValue().getEstado()).isEqualTo(EstadoEmpresa.APROBADA);
+        assertThat(empresa.getValue().getPais()).isEqualTo("PE");
+        assertThat(empresa.getValue().getRuc()).isEqualTo("20123456789");
+        assertThat(empresa.getValue().getRazonSocial()).isEqualTo("Minera Andina");
+        assertThat(empresa.getValue().getCorreoCorporativo()).isEqualTo(CORREO);
 
-        assertThat(empresa.getDescripcion()).isEqualTo("Nueva descripción");
-        assertThat(empresa.getDireccion()).isEqualTo("Av. Original 1");
-        assertThat(empresa.getTelefono()).isEqualTo("014445555");
-        assertThat(empresa.getCorreoCorporativo()).isEqualTo("contacto@minera.pe");
-        assertThat(persona.getTelefono()).isEqualTo("987654321");
-        assertThat(representante.getCargo()).isEqualTo("Jefe de RRHH");
-        verifyNoInteractions(sectorMineroService);
+        ArgumentCaptor<Representante> rep = ArgumentCaptor.forClass(Representante.class);
+        verify(representanteRepository).save(rep.capture());
+        assertThat(rep.getValue().getCargo()).isEqualTo("GERENTE");
+        assertThat(rep.getValue().getEmpresa()).isSameAs(empresa.getValue());
     }
 
     @Test
-    void perfil_empresaNoAprobada_soloPuedeVerlo_403() {
-        for (EstadoEmpresa estado : List.of(EstadoEmpresa.PENDIENTE_DOCUMENTO, EstadoEmpresa.EN_REVISION,
-                EstadoEmpresa.OBSERVADA, EstadoEmpresa.RECHAZADA)) {
-            empresa.setEstado(estado);
-            EmpresaPerfilUpdateRequest request = new EmpresaPerfilUpdateRequest("Cambio no permitido", null, null, null, null, null);
-
-            assertThatThrownBy(() -> service.actualizarPerfil(CORREO, request))
-                    .as("estado %s", estado)
-                    .isInstanceOf(ForbiddenException.class);
-            assertThat(empresa.getDescripcion()).isEqualTo("Descripción original");
-            assertThat(service.perfilDe(CORREO).estado()).isEqualTo(estado.name());
-        }
-    }
-
-    @Test
-    void perfil_textoVacioBorraSoloCamposOpcionales() {
-        EmpresaPerfilUpdateRequest request = new EmpresaPerfilUpdateRequest("   ", "", null, null, null, null);
-
-        service.actualizarPerfil(CORREO, request);
-
-        assertThat(empresa.getDescripcion()).isNull();
-        assertThat(empresa.getTelefono()).isNull();
-    }
-
-    @Test
-    void perfil_nuncaCambiaDatosOficialesNiCorreoCorporativo() {
-        EmpresaPerfilUpdateRequest request = new EmpresaPerfilUpdateRequest(null, null, null, null, null, " Gerente ");
-
-        service.actualizarPerfil(CORREO, request);
-
-        assertThat(empresa.getRuc()).isEqualTo("20123456789");
-        assertThat(empresa.getRazonSocial()).isEqualTo("MINERA OFICIAL S.A.");
-        assertThat(empresa.getDireccion()).isEqualTo("Av. Original 1");
-        assertThat(empresa.getCorreoCorporativo()).isEqualTo("contacto@minera.pe");
-        assertThat(representante.getCargo()).isEqualTo("Gerente");
-    }
-
-    @Test
-    void perfil_telefonoDeOtraEmpresa_409() {
-        when(empresaRepository.existsByTelefonoAndIdNot("015556666", null)).thenReturn(true);
-        EmpresaPerfilUpdateRequest request = new EmpresaPerfilUpdateRequest(null, "015556666", null, null, null, null);
-
-        assertThatThrownBy(() -> service.actualizarPerfil(CORREO, request))
+    void noRepiteIdentificadorFiscalEnElMismoPais() {
+        when(empresaRepository.existsByPaisAndRuc("PE", "20123456789")).thenReturn(true);
+        assertThatThrownBy(() -> service.registrarDatos(8L, CORREO, request("PE", "20123456789", "X"), REP))
                 .isInstanceOf(DuplicateResourceException.class);
-        assertThat(empresa.getTelefono()).isEqualTo("014445555");
+        verify(empresaRepository, never()).save(any());
     }
 
     @Test
-    void perfil_telefonoRepresentanteDeOtraPersona_409() {
-        when(personaService.telefonoExistente("900000000", 3L)).thenReturn(true);
-        EmpresaPerfilUpdateRequest request = new EmpresaPerfilUpdateRequest(null, null, null, "900000000", null, null);
-
-        assertThatThrownBy(() -> service.actualizarPerfil(CORREO, request))
-                .isInstanceOf(DuplicateResourceException.class);
-        assertThat(persona.getTelefono()).isEqualTo("987654321");
+    void rechazaRazonSocialDemasiadoLarga() {
+        assertThatThrownBy(() -> service.registrarDatos(8L, CORREO, request("PE", "1", "X".repeat(201)), REP))
+                .isInstanceOf(BadRequestException.class);
     }
 
+    @Test
+    void perfilDeLaEmpresa() {
+        Empresa empresa = Datos.empresa(1L);
+        when(empresaActual.obtener(CORREO))
+                .thenReturn(new EmpresaActual.Contexto(usuario, empresa, Datos.representante(empresa, usuario)));
+
+        EmpresaPerfilResponse r = service.perfilDe(CORREO);
+
+        assertThat(r.razonSocial()).isEqualTo("MINERA ANDINA S.A.C.");
+        assertThat(r.nombresRepresentante()).isEqualTo("LUIS");
+        assertThat(r.cargoRepresentante()).isEqualTo("GERENTE");
+        assertThat(r.sectorMinero()).isNull();
+    }
 
     @Test
-    void registro_usaLosDatosDelFormulario_yTelefonoVacioQuedaNull() {
-        Usuario usuario = new Usuario(CORREO, Rol.EMPRESA);
-        IdentidadPersona dniRepresentante = new IdentidadPersona("PE", TipoDocumentoIdentidad.DNI, "12345678", "ANA", "RUIZ PAZ");
-        when(usuarioRepository.findById(1L)).thenReturn(Optional.of(usuario));
-        when(sectorMineroService.obtenerActivo(2L)).thenReturn(mock(SectorMinero.class));
-        when(personaService.crearPersonaOficial(dniRepresentante, "987654321", null, usuario))
-                .thenReturn(persona);
+    void consultasDeDuplicados() {
+        when(personaService.existeDocumento(REP)).thenReturn(true);
+        assertThat(service.existeDocumentoRepresentante(REP)).isTrue();
+        assertThat(service.existeIdentificadorFiscal("PE", "1")).isFalse();
+    }
 
-        EmpresaRegistroRequest request = new EmpresaRegistroRequest("pe", " 20123456789 ", " MINERA REAL S.A.C. ",
-                "AV. SUNAT 123, LIMA", "   ", 2L, "PE", TipoDocumentoIdentidad.DNI, "12345678", "ANA", "RUIZ PAZ",
-                "987654321", null, "Gerente");
-
-        service.registrarDatos(1L, CORREO, request, dniRepresentante);
-
-        ArgumentCaptor<Empresa> guardada = ArgumentCaptor.forClass(Empresa.class);
-        verify(empresaRepository).save(guardada.capture());
-        assertThat(guardada.getValue().getRazonSocial()).isEqualTo("MINERA REAL S.A.C.");
-        assertThat(guardada.getValue().getPais()).isEqualTo("PE");
-        assertThat(guardada.getValue().getRuc()).isEqualTo("20123456789");
-        assertThat(guardada.getValue().getTelefono()).isNull();
-        assertThat(guardada.getValue().getDireccion()).isEqualTo("AV. SUNAT 123, LIMA");
-        verify(personaService).crearPersonaOficial(dniRepresentante, "987654321", null, usuario);
+    private static EmpresaRegistroRequest request(String pais, String identificador, String razonSocial) {
+        return new EmpresaRegistroRequest(pais, identificador, razonSocial, "Av. Lima 1", " ", 1L, "PE",
+                TipoDocumentoIdentidad.DNI, "87654321", "LUIS", "PAZ", "912345678", null, "GERENTE");
     }
 }

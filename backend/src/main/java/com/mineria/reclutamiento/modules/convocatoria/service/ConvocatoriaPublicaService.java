@@ -46,16 +46,8 @@ public class ConvocatoriaPublicaService {
         return respuesta(c);
     }
 
-    @Transactional(readOnly = true)
-    public List<ConvocatoriaResponse> deEmpresa(Long idEmpresa) {
-        Specification<Convocatoria> deLaEmpresa = (root, query, cb) -> cb.equal(root.get("empresa").get("id"), idEmpresa);
-        return convocatoriaRepository.findAll(disponibles(LocalDate.now(clock)).and(deLaEmpresa),
-                        Sort.by(Sort.Direction.DESC, "fechaPublicacion"))
-                .stream().map(this::respuesta).toList();
-    }
-
     private ConvocatoriaResponse respuesta(Convocatoria c) {
-        return ConvocatoriaResponse.de(c, null, null, null);
+        return ConvocatoriaResponse.de(c, null);
     }
 
     public static boolean disponible(Convocatoria c, LocalDate hoy) {

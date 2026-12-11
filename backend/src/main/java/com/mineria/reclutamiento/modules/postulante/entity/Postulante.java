@@ -1,7 +1,15 @@
 package com.mineria.reclutamiento.modules.postulante.entity;
 
 import com.mineria.reclutamiento.modules.persona.entity.Persona;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "postulante")
@@ -22,15 +30,6 @@ public class Postulante {
     @Column(name = "url_cv", columnDefinition = "TEXT")
     private String urlCv;
 
-    @Column(name = "url_foto_dni", columnDefinition = "TEXT")
-    private String urlFotoDni;
-
-    @Column(name = "url_cul", columnDefinition = "TEXT")
-    private String urlCul;
-
-    @Column(name = "url_emo", columnDefinition = "TEXT")
-    private String urlEmo;
-
     public Postulante() {}
 
     public Long getIdPostulante() { return idPostulante; }
@@ -44,13 +43,4 @@ public class Postulante {
 
     public String getUrlCv() { return urlCv; }
     public void setUrlCv(String urlCv) { this.urlCv = urlCv; }
-
-    public String getUrlFotoDni() { return urlFotoDni; }
-    public void setUrlFotoDni(String urlFotoDni) { this.urlFotoDni = urlFotoDni; }
-
-    public String getUrlCul() { return urlCul; }
-    public void setUrlCul(String urlCul) { this.urlCul = urlCul; }
-
-    public String getUrlEmo() { return urlEmo; }
-    public void setUrlEmo(String urlEmo) { this.urlEmo = urlEmo; }
 }

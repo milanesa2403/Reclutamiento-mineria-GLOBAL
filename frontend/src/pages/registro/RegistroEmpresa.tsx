@@ -2,7 +2,6 @@ import { useEffect, useState, type ChangeEvent, type FormEvent, type InputHTMLAt
 import { api, textoError, erroresPorCampo, TIMEOUT_LARGO_MS } from '../../api/client.ts'
 import { nombreIdentificadorFiscal, normalizarDocumento, PAISES, problemaDocumento, problemaIdentificadorFiscal } from '../../utils/documentos.ts'
 import SelectorDocumento from './SelectorDocumento.tsx'
-import './RegistroEmpresa.css'
 
 interface SectorMinero {
   id: number
@@ -58,8 +57,6 @@ const ID_CAMPO: Partial<Record<NombreCampo, string>> = {
   numeroDocumentoRepresentante: 'representanteNumero',
 }
 
-const TITULO = { fontSize: '1.1rem', fontWeight: 600, marginTop: '1rem', marginBottom: '1rem', color: '#1f2937', borderBottom: '1px solid #e5e7eb', paddingBottom: '0.4rem' }
-const DOS_COLUMNAS = { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }
 
 function validar(v: Valores): Errores {
   const errores: Errores = {}
@@ -88,7 +85,7 @@ function Campo({ id, etiqueta, error, ...input }: CampoProps) {
         <label htmlFor={id}>{etiqueta}</label>
         <input id={id} name={id} aria-invalid={error ? true : undefined}
                aria-describedby={error ? `${id}-error` : undefined} {...input} />
-        {error && <p id={`${id}-error`} className="field-error">{error}</p>}
+        {error && <p id={`${id}-error`} className="error">{error}</p>}
       </div>
   )
 }
@@ -154,17 +151,16 @@ export default function RegistroEmpresa({ alRegistrar }: { alRegistrar: () => Pr
 
   return (
       <>
-        {errorGeneral && <p className="form-error" role="alert">{errorGeneral}</p>}
-        <form onSubmit={enviar} className="custom-registration-form" noValidate>
-          <h3 style={TITULO}>1. Datos de la empresa</h3>
-          <div className="form-grid-2col" style={DOS_COLUMNAS}>
+        {errorGeneral && <p className="aviso error" role="alert">{errorGeneral}</p>}
+        <form onSubmit={enviar} noValidate>
+          <h3 className="seccion-form">Datos de la empresa</h3>
+          <div className="g2">
             <div className="campo">
               <label htmlFor="pais">País de la empresa</label>
-              <select id="pais" value={valores.pais} onChange={cambiar('pais')}
-                      style={{ width: '100%', padding: '0.65rem', borderRadius: '0.375rem', border: '1px solid #d1d5db' }}>
+              <select id="pais" value={valores.pais} onChange={cambiar('pais')}>
                 {PAISES.map((p) => <option key={p.codigo} value={p.codigo}>{p.nombre}</option>)}
               </select>
-              {errores.pais && <p className="field-error">{errores.pais}</p>}
+              {errores.pais && <p className="error">{errores.pais}</p>}
             </div>
             <Campo id="identificadorFiscal" etiqueta={nombreIdentificadorFiscal(valores.pais)} maxLength={20}
                    placeholder={valores.pais === 'PE' ? '20XXXXXXXXX' : 'Sin puntos'}
@@ -175,21 +171,20 @@ export default function RegistroEmpresa({ alRegistrar }: { alRegistrar: () => Pr
                  value={valores.razonSocial} onChange={cambiar('razonSocial')} error={errores.razonSocial} />
           <Campo id="direccion" etiqueta="Dirección fiscal" maxLength={255}
                  value={valores.direccion} onChange={cambiar('direccion')} error={errores.direccion} />
-          <div className="form-grid-2col" style={DOS_COLUMNAS}>
+          <div className="g2">
             <Campo id="telefono" etiqueta="Teléfono empresa" type="tel" maxLength={20}
                    value={valores.telefono} onChange={cambiar('telefono')} error={errores.telefono} />
             <div className="campo">
               <label htmlFor="idSectorMinero">Sector minero</label>
               <select id="idSectorMinero" name="idSectorMinero" value={valores.idSectorMinero}
-                      onChange={cambiar('idSectorMinero')} aria-invalid={errores.idSectorMinero ? true : undefined}
-                      style={{ width: '100%', padding: '0.65rem', borderRadius: '0.375rem', border: '1px solid #d1d5db' }}>
+                      onChange={cambiar('idSectorMinero')} aria-invalid={errores.idSectorMinero ? true : undefined}>
                 <option value="">{cargandoSectores ? 'Cargando…' : 'Seleccione un sector'}</option>
                 {sectores.map((sec) => <option key={sec.id} value={sec.id}>{sec.nombre}</option>)}
               </select>
-              {errores.idSectorMinero && <p className="field-error">{errores.idSectorMinero}</p>}
+              {errores.idSectorMinero && <p className="error">{errores.idSectorMinero}</p>}
             </div>
           </div>
-          <h3 style={TITULO}>2. Representante legal</h3>
+          <h3 className="seccion-form" style={{ marginTop: 18 }}>Representante legal</h3>
           <SelectorDocumento prefijo="representante" pais={valores.paisRepresentante}
                              tipo={valores.tipoDocumentoRepresentante} numero={valores.numeroDocumentoRepresentante}
                              errores={{
@@ -203,7 +198,7 @@ export default function RegistroEmpresa({ alRegistrar }: { alRegistrar: () => Pr
                                setValores((actuales) => ({ ...actuales, [nombre]: valor }))
                                setErrores((actuales) => ({ ...actuales, [nombre]: undefined }))
                              }} />
-          <div className="form-grid-2col" style={DOS_COLUMNAS}>
+          <div className="g2">
             <Campo id="nombresRepresentante" etiqueta="Nombres" maxLength={100}
                    value={valores.nombresRepresentante} onChange={cambiar('nombresRepresentante')}
                    error={errores.nombresRepresentante} />
@@ -211,7 +206,7 @@ export default function RegistroEmpresa({ alRegistrar }: { alRegistrar: () => Pr
                    value={valores.apellidosRepresentante} onChange={cambiar('apellidosRepresentante')}
                    error={errores.apellidosRepresentante} />
           </div>
-          <div className="form-grid-2col" style={DOS_COLUMNAS}>
+          <div className="g2">
             <Campo id="telefonoRepresentante" etiqueta="Teléfono" type="tel" maxLength={20}
                    value={valores.telefonoRepresentante} onChange={cambiar('telefonoRepresentante')}
                    error={errores.telefonoRepresentante} />
@@ -222,7 +217,7 @@ export default function RegistroEmpresa({ alRegistrar }: { alRegistrar: () => Pr
           <Campo id="direccionRepresentante" etiqueta="Dirección personal (opcional)" maxLength={255}
                  value={valores.direccionRepresentante} onChange={cambiar('direccionRepresentante')}
                  error={errores.direccionRepresentante} />
-          <button type="submit" className="btn btn-primary" disabled={enviando} style={{ marginTop: '1.5rem', width: '100%' }}>
+          <button type="submit" className="b1 bloque" disabled={enviando} style={{ marginTop: 10 }}>
             {enviando ? 'Guardando…' : 'Registrar empresa'}
           </button>
         </form>

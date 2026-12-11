@@ -3,7 +3,6 @@ import { textoError, erroresPorCampo } from '../../api/client.ts'
 import { registrarPostulante } from '../../api/postulante.ts'
 import { normalizarDocumento, problemaDocumento, type TipoDocumento } from '../../utils/documentos.ts'
 import SelectorDocumento from './SelectorDocumento.tsx'
-import './RegistroPostulante.css'
 
 type NombreCampo = 'pais' | 'tipoDocumento' | 'numeroDocumento' | 'nombres' | 'apellidos' | 'telefono'
 type Valores = Record<NombreCampo, string>
@@ -39,7 +38,7 @@ function Campo({ id, etiqueta, error, ...input }: CampoProps) {
         <label htmlFor={id}>{etiqueta}</label>
         <input id={id} name={id} aria-invalid={error ? true : undefined}
                aria-describedby={error ? `${id}-error` : undefined} {...input} />
-        {error && <p id={`${id}-error`} className="field-error">{error}</p>}
+        {error && <p id={`${id}-error`} className="error">{error}</p>}
       </div>
   )
 }
@@ -92,8 +91,8 @@ export default function RegistroPostulante({ alRegistrar }: { alRegistrar: () =>
 
   return (
       <>
-        {errorGeneral && <p className="form-error" role="alert">{errorGeneral}</p>}
-        <form onSubmit={enviar} className="custom-registration-form" noValidate>
+        {errorGeneral && <p className="aviso error" role="alert">{errorGeneral}</p>}
+        <form onSubmit={enviar} noValidate>
           <SelectorDocumento prefijo="documento" pais={valores.pais} tipo={valores.tipoDocumento}
                              numero={valores.numeroDocumento}
                              errores={{ pais: errores.pais, tipo: errores.tipoDocumento, numero: errores.numeroDocumento }}
@@ -102,13 +101,15 @@ export default function RegistroPostulante({ alRegistrar }: { alRegistrar: () =>
                                setValores((actuales) => ({ ...actuales, [nombre]: valor }))
                                setErrores((actuales) => ({ ...actuales, [nombre]: undefined }))
                              }} />
+          <div className="g2">
           <Campo id="nombres" etiqueta="Nombres" autoComplete="given-name" maxLength={100}
                  value={valores.nombres} onChange={cambiar('nombres')} error={errores.nombres} />
           <Campo id="apellidos" etiqueta="Apellidos" autoComplete="family-name" maxLength={100}
                  value={valores.apellidos} onChange={cambiar('apellidos')} error={errores.apellidos} />
+          </div>
           <Campo id="telefono" etiqueta="Teléfono" type="tel" autoComplete="tel" maxLength={20}
                  value={valores.telefono} onChange={cambiar('telefono')} error={errores.telefono} />
-          <button type="submit" className="btn btn-primary" disabled={enviando}>
+          <button type="submit" className="b1 bloque" disabled={enviando}>
             {enviando ? 'Guardando…' : 'Guardar mis datos'}
           </button>
         </form>

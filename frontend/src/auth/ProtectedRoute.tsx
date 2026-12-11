@@ -1,7 +1,7 @@
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from './AuthContext';
-import { homeFor, RUTA_COMPLETAR_PERFIL, RUTA_COMPLETAR_REGISTRO, RUTA_SOLICITUD_EMPRESA, type Rol } from './session';
+import { homeFor, RUTA_COMPLETAR_REGISTRO, type Rol } from './session';
 import Cargando from '../components/Cargando';
 
 interface ProtectedRouteProps {
@@ -30,24 +30,8 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowe
     return <Navigate to={RUTA_COMPLETAR_REGISTRO} replace />;
   }
 
-  const { sesion } = estado;
-  const ruta = location.pathname;
-
-  if (allowedRoles && !allowedRoles.includes(sesion.rol)) {
-    return <Navigate to={homeFor(sesion.rol)} replace />;
-  }
-
-  if (sesion.rol === 'POSTULANTE') {
-    const enOnboarding = ruta === RUTA_COMPLETAR_PERFIL;
-    if (!sesion.perfilCompleto && !enOnboarding) return <Navigate to={RUTA_COMPLETAR_PERFIL} replace />;
-    if (sesion.perfilCompleto && enOnboarding) return <Navigate to={homeFor('POSTULANTE')} replace />;
-  }
-
-  if (sesion.rol === 'EMPRESA') {
-    const enSolicitud = ruta === RUTA_SOLICITUD_EMPRESA;
-    const aprobada = sesion.estadoEmpresa === 'APROBADA';
-    if (!aprobada && !enSolicitud) return <Navigate to={RUTA_SOLICITUD_EMPRESA} replace />;
-    if (aprobada && enSolicitud) return <Navigate to={homeFor('EMPRESA')} replace />;
+  if (allowedRoles && !allowedRoles.includes(estado.sesion.rol)) {
+    return <Navigate to={homeFor(estado.sesion.rol)} replace />;
   }
 
   return <>{children}</>;
@@ -56,23 +40,11 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowe
 function ErrorDeSesion({ mensaje }: { mensaje: string }) {
   const { cerrarSesion, refrescar } = useAuth();
   return (
-      <div className="container" style={{ padding: '3rem 1rem', maxWidth: 560 }}>
-        <div className="alert-message error" role="alert">
-          <span>No pudimos cargar los datos de tu cuenta: {mensaje}</span>
-        </div>
-        <div style={{ display: 'flex', gap: '0.75rem' }}>
-          <button type="button" className="btn btn-primary" onClick={() => void refrescar()}>
-            Reintentar
-          </button>
-          <button
-              type="button"
-              className="btn btn-outline"
-              onClick={() => {
-                cerrarSesion('/login');
-              }}
-          >
-            Cerrar sesión
-          </button>
+      <div className="pagina angosta">
+        <div className="aviso error" role="alert">No pudimos cargar los datos de tu cuenta: {mensaje}</div>
+        <div className="acciones">
+          <button type="button" className="b1" onClick={() => void refrescar()}>Reintentar</button>
+          <button type="button" className="b3" onClick={() => cerrarSesion('/login')}>Cerrar sesión</button>
         </div>
       </div>
   );

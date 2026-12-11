@@ -45,10 +45,10 @@ class CognitoAutenticacionTest {
     }
 
     @Test
-    void grupoAdmin_daRolDeAdministrador() {
+    void elGrupoDeCognitoNoDaRoles_soloLaBase() {
         var auth = conversor.convert(token().claim("cognito:groups", List.of("ADMIN")).build());
         assertThat(auth.getAuthorities()).extracting(GrantedAuthority::getAuthority)
-                .containsExactly("ROLE_ADMINISTRADOR");
+                .doesNotContain("ROLE_ADMINISTRADOR");
     }
 
     @Test

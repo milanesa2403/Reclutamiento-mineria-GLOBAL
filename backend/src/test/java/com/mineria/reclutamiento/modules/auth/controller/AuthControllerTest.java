@@ -110,16 +110,13 @@ class AuthControllerTest {
     }
 
     @Test
-    void yo_grupoAdminDeCognito_creaElAdministrador() {
+    void yo_elGrupoAdminDeCognitoYaNoCreaAdministrador() {
         when(usuarioRepository.findByCorreo(CORREO)).thenReturn(Optional.empty());
 
         var res = controller.yo(token(CORREO, "ADMIN"));
 
-        assertThat(datos(res.getBody())).containsEntry("rol", "ADMINISTRADOR");
-        ArgumentCaptor<Usuario> guardado = ArgumentCaptor.forClass(Usuario.class);
-        verify(usuarioRepository).save(guardado.capture());
-        assertThat(guardado.getValue().getRol()).isEqualTo(Rol.ADMINISTRADOR);
-        assertThat(guardado.getValue().isCuentaActiva()).isTrue();
+        assertThat(datos(res.getBody())).containsEntry("rol", null);
+        verify(usuarioRepository, never()).save(any());
     }
 
     @Test
