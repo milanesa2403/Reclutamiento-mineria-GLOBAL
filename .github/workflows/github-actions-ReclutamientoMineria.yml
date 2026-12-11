@@ -180,6 +180,18 @@ jobs:
                   for clave in frontend_url frontend_bucket cloudfront_id ecr_repository_url imagen_parametro ansible_bucket; do
                       echo "$clave=$(jq -r ".$clave.value // empty" salidas.json)" >> "$GITHUB_OUTPUT"
                   done
+            - name: Crear los usuarios de demo en Cognito
+              env:
+                  CLAVE: ${{secrets.CLAVE_USUARIOS_DEMO}}
+              run: |
+                  if [ -z "$CLAVE" ]; then echo "Sin CLAVE_USUARIOS_DEMO: no se crean usuarios de demo"; exit 0; fi
+                  POOL=$(jq -r '.cognito_user_pool_id.value' salidas.json)
+                  for correo in empresa@minerainfra.com postulante@minerainfra.com; do
+                      aws cognito-idp admin-get-user --user-pool-id "$POOL" --username "$correo" >/dev/null 2>&1 || \
+                          aws cognito-idp admin-create-user --user-pool-id "$POOL" --username "$correo" --message-action SUPPRESS \
+                              --user-attributes Name=email,Value="$correo" Name=email_verified,Value=true >/dev/null
+                      aws cognito-idp admin-set-user-password --user-pool-id "$POOL" --username "$correo" --password "$CLAVE" --permanent
+                  done
 
     Publicar-Backend:
         runs-on: ubuntu-latest
