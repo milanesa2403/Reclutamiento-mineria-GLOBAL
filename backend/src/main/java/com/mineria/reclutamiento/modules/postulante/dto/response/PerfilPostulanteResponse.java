@@ -1,8 +1,5 @@
 package com.mineria.reclutamiento.modules.postulante.dto.response;
 
-
-import java.util.List;
-
 public record PerfilPostulanteResponse(
         String pais,
         String tipoDocumento,
@@ -13,8 +10,6 @@ public record PerfilPostulanteResponse(
         String telefono,
         String direccion,
         String resumenProfesional,
-        DocumentosPostulanteResponse documentos,
-        boolean perfilCompleto,
-        List<String> pendientes
+        boolean tieneCv
 ) {
 }

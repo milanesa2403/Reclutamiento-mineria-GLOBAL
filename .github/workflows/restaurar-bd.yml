@@ -2,9 +2,17 @@ name: Restaurar Base de Datos en Zona B
 
 run-name: ${{github.actor}} ejecuta la ${{github.event.inputs.accion}} de la base de datos
 on:
-    # checkov:skip=CKV_GHA_7:El dato que se pide solo elige restaurar o volver; no cambia lo que se construye
+    # checkov:skip=CKV_GHA_7:Los datos que se piden solo eligen el ambiente y si se restaura o se vuelve; no cambian lo que se construye
     workflow_dispatch:
         inputs:
+            ambiente:
+                description: 'Ambiente: dev desde la rama development, qa desde una rama releases, prod desde la rama main'
+                required: true
+                type: choice
+                options:
+                    - dev
+                    - qa
+                    - prod
             accion:
                 description: 'restaurar crea la base en la zona B desde el ultimo respaldo; volver regresa a la base principal'
                 required: true
@@ -19,10 +27,11 @@ permissions:
 
 jobs:
     Cambiar-Base-de-Datos:
-        if: github.ref == 'refs/heads/development'
+        if: (inputs.ambiente == 'dev' && github.ref == 'refs/heads/development') || (inputs.ambiente == 'qa' && startsWith(github.ref, 'refs/heads/releases/')) || (inputs.ambiente == 'prod' && github.ref == 'refs/heads/main')
         runs-on: ubuntu-latest
-        environment: dev
+        environment: ${{inputs.ambiente}}
         env:
+            AMBIENTE: ${{inputs.ambiente}}
             RESTAURAR: ${{github.event.inputs.accion == 'restaurar'}}
             TF_VAR_alert_emails: ${{vars.ALERT_EMAILS || '[]'}}
         steps:
@@ -51,9 +60,10 @@ jobs:
 
             - run: python -m pip install --no-compile -r iac/lambdas/procesar_cv/requirements.txt --target iac/lambdas/procesar_cv
 
-            - run: terraform -chdir=iac/terraform init -backend-config="bucket=${{vars.TF_STATE_BUCKET}}" -backend-config="region=${{vars.AWS_REGION}}"
+            - run: terraform -chdir=iac/terraform init -backend-config="bucket=${{vars.TF_STATE_BUCKET}}" -backend-config="region=${{vars.AWS_REGION}}" -backend-config="key=reclutamiento-minero/$AMBIENTE/terraform.tfstate"
             - run: >-
                   terraform -chdir=iac/terraform apply -input=false -auto-approve
+                  -var=environment=$AMBIENTE
                   -var=aws_region=${{vars.AWS_REGION}}
                   -var=dominio=${{vars.DOMINIO}}
                   -var=restaurar_bd=$RESTAURAR

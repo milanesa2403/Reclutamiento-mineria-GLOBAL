@@ -7,15 +7,13 @@ export type TipoCuenta = 'postulante' | 'empresa'
 
 export const CLAVE_TIPO_CUENTA = 'mintra.tipoCuenta'
 
-const TEXTOS: Record<TipoCuenta, { titulo: string; detalle: string; correo: string }> = {
+const TEXTOS: Record<TipoCuenta, { detalle: string; correo: string }> = {
   postulante: {
-    titulo: 'Crea tu cuenta de postulante',
-    detalle: 'Primero creamos tu acceso. Después de verificar tu correo e iniciar sesión, completas tus datos personales.',
+    detalle: 'Crea tu acceso. Después de verificar tu correo completas tus datos y subes tu CV.',
     correo: 'Correo electrónico',
   },
   empresa: {
-    titulo: 'Crea tu cuenta de empresa',
-    detalle: 'Primero creamos el acceso de la empresa. Después de verificar el correo e iniciar sesión, registras los datos de la empresa y del representante.',
+    detalle: 'Crea el acceso de la empresa. Después de verificar el correo registras la empresa y ya puedes publicar.',
     correo: 'Correo electrónico corporativo',
   },
 }
@@ -59,18 +57,18 @@ export default function CrearCuenta({ tipo }: { tipo: TipoCuenta }) {
   }
 
   return (
-      <div className="container" style={{ padding: '3rem 1rem' }}>
-        <section className="form-page-container">
-          <div className="form-header-box">
-            <h1>{textos.titulo}</h1>
-            <p>{textos.detalle}</p>
-          </div>
-          {error && (
-              <p className="form-error" role="alert">
-                {error}
-              </p>
-          )}
-          <form onSubmit={enviar} className="custom-registration-form" noValidate>
+      <div className="formulario-centro">
+        <h1>Crear cuenta</h1>
+        <p className="intro">{textos.detalle}</p>
+        <div className="pestanas" role="tablist">
+          <button type="button" role="tab" aria-selected={tipo === 'postulante'} className={tipo === 'postulante' ? 'activo' : ''}
+                  onClick={() => navigate('/registro/postulante', { replace: true })}>Postulante</button>
+          <button type="button" role="tab" aria-selected={tipo === 'empresa'} className={tipo === 'empresa' ? 'activo' : ''}
+                  onClick={() => navigate('/registro/empresa', { replace: true })}>Empresa</button>
+        </div>
+        <div className="caja o">
+          {error && <div className="aviso error" role="alert">{error}</div>}
+          <form onSubmit={enviar} noValidate>
             <div className="campo">
               <label htmlFor="correo">{textos.correo}</label>
               <input id="correo" type="email" autoComplete="email" maxLength={150} value={correo}
@@ -87,19 +85,12 @@ export default function CrearCuenta({ tipo }: { tipo: TipoCuenta }) {
               <input id="confirmacion" type="password" autoComplete="new-password" maxLength={256} value={confirmacion}
                      onChange={(e) => setConfirmacion(e.target.value)} required />
             </div>
-            <button type="submit" className="btn btn-primary" disabled={enviando}>
-              {enviando ? 'Creando cuenta…' : 'Crear cuenta'}
+            <button type="submit" className="b1 bloque" disabled={enviando}>
+              {enviando ? 'Creando cuenta...' : 'Crear cuenta'}
             </button>
           </form>
-          <p className="redirect-note text-center" style={{ marginTop: '1.25rem' }}>
-            {tipo === 'postulante'
-                ? <>¿Eres empresa? <Link to="/registro/empresa">Crea una cuenta de empresa</Link></>
-                : <>¿Buscas empleo? <Link to="/registro/postulante">Crea una cuenta de postulante</Link></>}
-          </p>
-          <p className="redirect-note text-center">
-            ¿Ya tienes cuenta? <Link to="/login">Inicia sesión</Link>
-          </p>
-        </section>
+        </div>
+        <p className="otros">¿Ya tienes cuenta? <Link to="/login">Inicia sesión</Link></p>
       </div>
   )
 }

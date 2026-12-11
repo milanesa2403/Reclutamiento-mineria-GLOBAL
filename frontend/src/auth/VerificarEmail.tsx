@@ -1,8 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { MailCheck } from 'lucide-react'
 import { confirmarCuenta, mensajeCognito, reenviarCodigo } from './cognito.ts'
-import './VerificarEmail.css'
 
 export default function VerificarEmail() {
   const navigate = useNavigate()
@@ -48,18 +46,13 @@ export default function VerificarEmail() {
   }
 
   return (
-      <div className="container verificar-email">
-        <section className="form-page-container verificar-email-tarjeta">
-          <div className="verificar-email-icono">
-            <MailCheck size={30} />
-          </div>
-          <div className="form-header-box">
-            <h1>Verificación de correo</h1>
-            <p>Te enviamos un código de 6 dígitos. Ingrésalo para activar tu cuenta.</p>
-          </div>
-          {error && <div className="alert-message error" role="alert">{error}</div>}
-          {mensaje && <div className="alert-message success" role="status">{mensaje}</div>}
-          <form onSubmit={verificar} className="custom-registration-form" noValidate>
+      <div className="formulario-centro">
+        <h1>Verifica tu correo</h1>
+        <p className="intro">Te enviamos un código de 6 dígitos. Ingrésalo para activar tu cuenta.</p>
+        <div className="caja o">
+          {error && <div className="aviso error" role="alert">{error}</div>}
+          {mensaje && <div className="aviso ok" role="status">{mensaje}</div>}
+          <form onSubmit={verificar} noValidate>
             <div className="campo">
               <label htmlFor="correo">Correo electrónico</label>
               <input id="correo" type="email" autoComplete="email" value={correo} onChange={(e) => setCorreo(e.target.value)} />
@@ -69,17 +62,14 @@ export default function VerificarEmail() {
               <input id="codigo" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={codigo}
                      onChange={(e) => setCodigo(e.target.value.replace(/\D/g, '').slice(0, 6))} />
             </div>
-            <button type="submit" className="btn btn-primary" disabled={cargando}>
-              {cargando ? 'Verificando…' : 'Verificar correo'}
+            <button type="submit" className="b1 bloque" disabled={cargando}>
+              {cargando ? 'Verificando...' : 'Verificar correo'}
             </button>
           </form>
-          <div className="verificar-email-pie">
-            <button type="button" className="verificar-email-enlace" onClick={() => void reenviar()}>
-              Reenviar código
-            </button>
-            <Link to="/login" className="verificar-email-enlace">Volver a iniciar sesión</Link>
-          </div>
-        </section>
+        </div>
+        <p className="otros">
+          <button type="button" onClick={() => void reenviar()}>Reenviar código</button> - <Link to="/login">Volver a iniciar sesión</Link>
+        </p>
       </div>
   )
 }

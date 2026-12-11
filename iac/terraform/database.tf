@@ -73,7 +73,7 @@ resource "aws_db_instance" "main" {
   identifier                            = "${local.name}-postgres"
   engine                                = "postgres"
   engine_version                        = var.db_engine_version
-  instance_class                        = var.db_instance_class
+  instance_class                        = local.ambiente.db_instance_class
   allocated_storage                     = 20
   max_allocated_storage                 = 100
   storage_type                          = "gp3"
@@ -83,7 +83,7 @@ resource "aws_db_instance" "main" {
   username                              = "app_reclutamiento"
   manage_master_user_password           = true
   master_user_secret_kms_key_id         = aws_kms_key.main.arn
-  multi_az                              = true
+  multi_az                              = local.ambiente.db_multi_az
   db_subnet_group_name                  = aws_db_subnet_group.main.name
   vpc_security_group_ids                = [aws_security_group.db.id]
   parameter_group_name                  = aws_db_parameter_group.main.name
@@ -116,7 +116,7 @@ resource "aws_db_instance" "restaurada" {
   #checkov:skip=CKV_AWS_157:Es la copia de recuperacion en la otra zona que se crea solo cuando falla la principal
   count                                 = var.restaurar_bd ? 1 : 0
   identifier                            = "${local.name}-postgres-restaurada"
-  instance_class                        = var.db_instance_class
+  instance_class                        = local.ambiente.db_instance_class
   availability_zone                     = local.azs[1]
   storage_type                          = "gp3"
   storage_encrypted                     = true
@@ -151,6 +151,13 @@ resource "aws_db_instance" "restaurada" {
   tags = {
     Name = "${local.name}-postgres-restaurada"
   }
+}
+
+resource "aws_db_instance_automated_backups_replication" "copia" {
+  provider               = aws.replica
+  source_db_instance_arn = aws_db_instance.main.arn
+  kms_key_id             = aws_kms_key.replica.arn
+  retention_period       = var.db_backup_days
 }
 
 locals {

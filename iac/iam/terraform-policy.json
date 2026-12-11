@@ -10,7 +10,11 @@
         "StringLike": {
           "s3:prefix": [
             "reclutamiento-minero/dev",
-            "reclutamiento-minero/dev/*"
+            "reclutamiento-minero/dev/*",
+            "reclutamiento-minero/qa",
+            "reclutamiento-minero/qa/*",
+            "reclutamiento-minero/prod",
+            "reclutamiento-minero/prod/*"
           ]
         }
       }
@@ -25,7 +29,11 @@
       ],
       "Resource": [
         "arn:aws:s3:::<TF_STATE_BUCKET>/reclutamiento-minero/dev/terraform.tfstate",
-        "arn:aws:s3:::<TF_STATE_BUCKET>/reclutamiento-minero/dev/terraform.tfstate.tflock"
+        "arn:aws:s3:::<TF_STATE_BUCKET>/reclutamiento-minero/dev/terraform.tfstate.tflock",
+        "arn:aws:s3:::<TF_STATE_BUCKET>/reclutamiento-minero/qa/terraform.tfstate",
+        "arn:aws:s3:::<TF_STATE_BUCKET>/reclutamiento-minero/qa/terraform.tfstate.tflock",
+        "arn:aws:s3:::<TF_STATE_BUCKET>/reclutamiento-minero/prod/terraform.tfstate",
+        "arn:aws:s3:::<TF_STATE_BUCKET>/reclutamiento-minero/prod/terraform.tfstate.tflock"
       ]
     },
     {

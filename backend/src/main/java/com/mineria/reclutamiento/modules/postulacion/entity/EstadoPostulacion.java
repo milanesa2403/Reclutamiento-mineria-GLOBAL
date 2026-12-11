@@ -5,11 +5,9 @@ public enum EstadoPostulacion {
     EN_REVISION,
     ENTREVISTA,
     ACEPTADO,
-    DESCARTADO,
-    CONFIRMADO,
-    RETIRADO;
+    DESCARTADO;
 
-    public boolean activo() {
-        return this == POSTULADO || this == EN_REVISION || this == ENTREVISTA || this == ACEPTADO;
+    public boolean loDecideLaEmpresa() {
+        return this != POSTULADO;
     }
 }

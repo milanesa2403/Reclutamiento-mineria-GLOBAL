@@ -57,9 +57,6 @@ public class AuthController {
     public ResponseEntity<?> yo(@AuthenticationPrincipal Jwt jwt) {
         String correo = CognitoAutenticacion.correoDe(jwt);
         Usuario usuario = usuarioRepository.findByCorreo(correo).orElse(null);
-        if (usuario == null && CognitoAutenticacion.esAdministrador(jwt)) {
-            usuario = usuarioRepository.save(new Usuario(correo, Rol.ADMINISTRADOR));
-        }
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("correo", correo);
         data.put("rol", usuario != null && usuario.isCuentaActiva() ? usuario.getRol().name() : null);
@@ -188,7 +185,7 @@ public class AuthController {
         });
 
         return ResponseEntity.ok(
-                Map.of("mensaje", "Empresa registrada correctamente. Sube tu documento de acreditación para la revisión.")
+                Map.of("mensaje", "Empresa registrada correctamente. Ya puedes publicar convocatorias.")
         );
     }
 

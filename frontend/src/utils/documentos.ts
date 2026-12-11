@@ -22,13 +22,41 @@ export const PAISES: { codigo: string; nombre: string }[] = [
   { codigo: 'VE', nombre: 'Venezuela' },
 ]
 
-export const TIPOS_DOCUMENTO: { valor: TipoDocumento; nombre: string }[] = [
-  { valor: 'DNI', nombre: 'DNI' },
-  { valor: 'PASAPORTE', nombre: 'Pasaporte' },
-  { valor: 'CARNE_EXTRANJERIA', nombre: 'Carné de extranjería' },
-  { valor: 'CEDULA', nombre: 'Cédula de identidad' },
-  { valor: 'OTRO', nombre: 'Otro documento' },
-]
+const NOMBRE_DOCUMENTO_PAIS: Record<string, string> = {
+  PE: 'DNI',
+  AR: 'DNI',
+  ES: 'DNI',
+  CL: 'RUN',
+  CO: 'cédula de ciudadanía',
+  EC: 'cédula de identidad',
+  BO: 'cédula de identidad',
+  PY: 'cédula de identidad',
+  UY: 'cédula de identidad',
+  VE: 'cédula de identidad',
+  PA: 'cédula',
+  MX: 'CURP',
+  BR: 'CPF',
+}
+
+export function nombreDocumentoPais(pais: string | null | undefined): string {
+  return (pais && NOMBRE_DOCUMENTO_PAIS[pais]) || 'documento de identidad'
+}
+
+export function tiposDocumento(pais: string): { valor: TipoDocumento; nombre: string }[] {
+  const tipos: { valor: TipoDocumento; nombre: string }[] = [
+    { valor: 'DNI', nombre: 'Documento de identidad' },
+    { valor: 'PASAPORTE', nombre: 'Pasaporte' },
+  ]
+  if (pais === 'PE') tipos.push({ valor: 'CARNE_EXTRANJERIA', nombre: 'Carné de extranjería' })
+  return tipos
+}
+
+export function etiquetaNumeroDocumento(pais: string, tipo: string): string {
+  if (tipo === 'PASAPORTE') return 'Número de pasaporte'
+  if (tipo === 'CARNE_EXTRANJERIA') return 'Número de carné de extranjería'
+  const nombre = nombreDocumentoPais(pais)
+  return nombre === 'documento de identidad' ? 'Número de documento' : `Número de ${nombre}`
+}
 
 const IDENTIFICADOR_FISCAL: Record<string, string> = {
   PE: 'RUC',
@@ -49,8 +77,12 @@ export function nombrePais(codigo: string | null | undefined): string {
   return PAISES.find((p) => p.codigo === codigo)?.nombre ?? codigo ?? ''
 }
 
-export function nombreTipoDocumento(tipo: string | null | undefined): string {
-  return TIPOS_DOCUMENTO.find((t) => t.valor === tipo)?.nombre ?? 'Documento'
+export function nombreTipoDocumento(tipo: string | null | undefined, pais?: string | null): string {
+  if (tipo === 'PASAPORTE') return 'Pasaporte'
+  if (tipo === 'CARNE_EXTRANJERIA') return 'Carné de extranjería'
+  if (tipo === 'OTRO') return 'Documento'
+  const nombre = nombreDocumentoPais(pais)
+  return nombre.charAt(0).toUpperCase() + nombre.slice(1)
 }
 
 export function nombreIdentificadorFiscal(pais: string | null | undefined): string {
@@ -75,5 +107,5 @@ export function problemaIdentificadorFiscal(pais: string, numero: string): strin
 }
 
 export function documentoLegible(pais: string | null | undefined, tipo: string | null | undefined, numero: string): string {
-  return `${nombreTipoDocumento(tipo)} ${numero}${pais && pais !== 'PE' ? ` (${nombrePais(pais)})` : ''}`
+  return `${nombreTipoDocumento(tipo, pais)} ${numero}${pais && pais !== 'PE' ? ` (${nombrePais(pais)})` : ''}`
 }

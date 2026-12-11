@@ -14,8 +14,6 @@ public interface PersonaRepository extends JpaRepository<Persona, Long> {
 
     Optional<Persona> findByUsuarioId(Long idUsuario);
 
-    boolean existsByUsuarioId(Long idUsuario);
-
     boolean existsByTelefono(String telefono);
 
     boolean existsByTelefonoAndIdPersonaNot(String telefono, Long idPersona);

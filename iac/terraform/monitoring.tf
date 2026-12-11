@@ -69,7 +69,7 @@ locals {
       namespace  = "AWS/RDS"
       metric     = "DatabaseConnections"
       statistic  = "Maximum"
-      threshold  = var.db_max_connections_alarm
+      threshold  = local.ambiente.db_max_connections_alarm
       dimensions = { DBInstanceIdentifier = aws_db_instance.main.identifier }
     }
   }

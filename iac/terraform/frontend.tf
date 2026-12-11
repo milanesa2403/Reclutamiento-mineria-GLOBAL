@@ -141,6 +141,33 @@ data "aws_cloudfront_response_headers_policy" "seguridad" {
   name = "Managed-SecurityHeadersPolicy"
 }
 
+# Mejora para CloudFront 
+
+resource "aws_cloudfront_cache_policy" "api_publica" {
+  name        = "${local.name}-api-publica"
+  comment     = "Cache para que las solicitudes no sobrecarguen la api de EC2"
+  min_ttl     = 60
+  default_ttl = 60
+  max_ttl     = 300
+
+  parameters_in_cache_key_and_forwarded_to_origin {
+    // Indica si 
+    enable_accept_encoding_gzip   = true
+    enable_accept_encoding_brotli = true
+
+    cookies_config {
+      cookie_behavior = "none"
+    }
+    headers_config {
+      header_behavior = "none"
+    }
+    query_strings_config {
+      query_string_behavior = "all"
+    }
+  }
+}
+
+
 resource "aws_cloudfront_distribution" "frontend" {
   #checkov:skip=CKV_AWS_68:El WAF ya protege al balanceador, por donde pasan todas las llamadas a la API. La pagina solo entrega archivos fijos
   #checkov:skip=CKV_AWS_86:Los registros de acceso necesitan ACL en el bucket de registros, que estan desactivadas por seguridad. El ALB ya guarda los registros de la API
@@ -193,6 +220,18 @@ resource "aws_cloudfront_distribution" "frontend" {
       event_type   = "viewer-request"
       function_arn = aws_cloudfront_function.spa.arn
     }
+  }
+
+  ordered_cache_behavior {
+    path_pattern               = "/api/public/*"
+    target_origin_id           = "api-alb"
+    viewer_protocol_policy     = "https-only"
+    allowed_methods            = ["GET", "HEAD", "OPTIONS"]
+    cached_methods             = ["GET", "HEAD"]
+    compress                   = true
+    cache_policy_id            = aws_cloudfront_cache_policy.api_publica.id
+    origin_request_policy_id   = data.aws_cloudfront_origin_request_policy.api.id
+    response_headers_policy_id = data.aws_cloudfront_response_headers_policy.seguridad.id
   }
 
   ordered_cache_behavior {

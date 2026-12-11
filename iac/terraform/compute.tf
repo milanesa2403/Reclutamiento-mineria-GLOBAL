@@ -101,7 +101,7 @@ resource "aws_launch_template" "web" {
   #checkov:skip=CKV_AWS_341:El backend corre dentro de un contenedor y sin este salto no puede guardar los CV en S3
   name                   = "${local.name}-web"
   image_id               = data.aws_ssm_parameter.al2023.value
-  instance_type          = var.instance_type
+  instance_type          = local.ambiente.instance_type
   update_default_version = true
   ebs_optimized          = true
 
@@ -173,9 +173,9 @@ resource "aws_launch_template" "web" {
 resource "aws_autoscaling_group" "web" {
   name                      = "${local.name}-web-asg"
   vpc_zone_identifier       = aws_subnet.public[*].id
-  min_size                  = var.asg_min_size
-  max_size                  = var.asg_max_size
-  desired_capacity          = var.asg_desired_capacity
+  min_size                  = local.ambiente.asg_min_size
+  max_size                  = local.ambiente.asg_max_size
+  desired_capacity          = local.ambiente.asg_desired_capacity
   health_check_type         = "ELB"
   health_check_grace_period = 300
   target_group_arns         = [aws_lb_target_group.web.arn]

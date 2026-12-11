@@ -20,8 +20,8 @@ export default function CompletarRegistro() {
   if (estado.tipo === 'autenticado') return <Navigate to="/" replace />
   if (estado.tipo === 'error') {
     return (
-        <div className="container" style={{ padding: '3rem 1rem', maxWidth: 560 }}>
-          <div className="alert-message error" role="alert">{estado.mensaje}</div>
+        <div className="pagina angosta">
+          <div className="aviso error" role="alert">{estado.mensaje}</div>
         </div>
     )
   }
@@ -32,30 +32,24 @@ export default function CompletarRegistro() {
   }
 
   return (
-      <div className="container" style={{ padding: '3rem 1rem' }}>
-        <section className="form-page-container">
-          <div className="form-header-box">
-            <h1>{tipo === 'empresa' ? 'Registra tu empresa' : 'Completa tus datos'}</h1>
-            <p>
-              Sesión iniciada como <strong>{estado.correo}</strong>.{' '}
-              {tipo === 'empresa'
-                  ? 'Luego subirás el documento de acreditación para que el administrador revise la solicitud.'
-                  : 'Luego armarás tu perfil profesional y subirás tu CV.'}
-            </p>
-          </div>
-          <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.5rem' }}>
-            <button type="button" className={`btn ${tipo === 'postulante' ? 'btn-primary' : 'btn-outline'}`}
-                    onClick={() => setTipo('postulante')}>Soy postulante</button>
-            <button type="button" className={`btn ${tipo === 'empresa' ? 'btn-primary' : 'btn-outline'}`}
-                    onClick={() => setTipo('empresa')}>Soy empresa</button>
-          </div>
+      <div className="formulario-centro ancho-form">
+        <h1>{tipo === 'empresa' ? 'Registra tu empresa' : 'Completa tus datos'}</h1>
+        <p className="intro">
+          Sesión iniciada como <strong>{estado.correo}</strong>.{' '}
+          {tipo === 'empresa' ? 'Al terminar ya podrás publicar convocatorias.' : 'Luego subirás tu CV en PDF para postular.'}
+        </p>
+        <div className="pestanas" role="tablist">
+          <button type="button" role="tab" aria-selected={tipo === 'postulante'} className={tipo === 'postulante' ? 'activo' : ''}
+                  onClick={() => setTipo('postulante')}>Soy postulante</button>
+          <button type="button" role="tab" aria-selected={tipo === 'empresa'} className={tipo === 'empresa' ? 'activo' : ''}
+                  onClick={() => setTipo('empresa')}>Soy empresa</button>
+        </div>
+        <div className="caja o">
           {tipo === 'empresa'
               ? <RegistroEmpresa alRegistrar={alRegistrar} />
               : <RegistroPostulante alRegistrar={alRegistrar} />}
-          <p className="redirect-note text-center" style={{ marginTop: '1.25rem' }}>
-            <button type="button" className="btn btn-outline" onClick={() => cerrarSesion('/')}>Cerrar sesión</button>
-          </p>
-        </section>
+        </div>
+        <p className="otros"><button type="button" onClick={() => cerrarSesion('/')}>Cerrar sesión</button></p>
       </div>
   )
 }
