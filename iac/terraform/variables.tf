@@ -90,6 +90,7 @@ locals {
       asg_desired_capacity     = 1
       db_instance_class        = "db.t4g.micro"
       db_max_connections_alarm = 64
+      db_multi_az              = false
     }
     prod = {
       instance_type            = "c6i.large"
@@ -98,6 +99,7 @@ locals {
       asg_desired_capacity     = 2
       db_instance_class        = "db.m6g.large"
       db_max_connections_alarm = 700
+      db_multi_az              = true
     }
   }
   ambiente = local.ambientes[var.environment]
