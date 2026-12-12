@@ -1,0 +1,13 @@
+plugin: amazon.aws.aws_ec2
+regions:
+  - us-east-2
+filters:
+  tag:Grupo: G3
+  instance-state-name: running
+hostnames:
+  - instance-id
+compose:
+  ansible_host: instance_id
+keyed_groups:
+  - key: tags.Entorno
+    prefix: ambiente

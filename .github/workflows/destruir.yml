@@ -2,8 +2,17 @@ name: Destruir Infraestructura
 
 run-name: ${{github.actor}} esta destruyendo la infraestructura en AWS
 on:
+    # checkov:skip=CKV_GHA_7:Los datos que se piden solo eligen el ambiente y confirman el destroy; no cambian lo que se construye
     workflow_dispatch:
         inputs:
+            ambiente:
+                description: 'Ambiente a destruir: dev desde la rama development, qa desde una rama releases, prod desde la rama main'
+                required: true
+                type: choice
+                options:
+                    - dev
+                    - qa
+                    - prod
             confirmar:
                 description: 'Escribir destroy para confirmar'
                 required: true
@@ -14,9 +23,19 @@ permissions:
 
 jobs:
     Terraform-Destroy:
-        if: github.event.inputs.confirmar == 'destroy' && github.ref == 'refs/heads/development'
+        if: github.event.inputs.confirmar == 'destroy' && ((inputs.ambiente == 'dev' && github.ref == 'refs/heads/development') || (inputs.ambiente == 'qa' && startsWith(github.ref, 'refs/heads/releases/')) || (inputs.ambiente == 'prod' && github.ref == 'refs/heads/main'))
         runs-on: ubuntu-latest
-        environment: dev
+        environment: ${{inputs.ambiente}}
+        env:
+            AMBIENTE: ${{inputs.ambiente}}
+            TF_VARS: >-
+                -var=environment=${{inputs.ambiente}}
+                -var=aws_region=${{vars.AWS_REGION}}
+                -var=dominio=${{vars.DOMINIO}}
+                -var=restaurar_bd=${{vars.RESTAURAR_BD || 'false'}}
+                -var=alb_deletion_protection=false
+                -var=db_deletion_protection=false
+                -var=deletion_protection=false
         steps:
             - uses: actions/checkout@v4
 
@@ -29,5 +48,18 @@ jobs:
               with:
                   terraform_version: 1.10.5
 
-            - run: terraform -chdir=terraform init -backend-config="bucket=${{vars.TF_STATE_BUCKET}}" -backend-config="region=${{vars.AWS_REGION}}"
-            - run: terraform -chdir=terraform destroy -input=false -auto-approve -var="aws_region=${{vars.AWS_REGION}}"
+            - uses: actions/setup-python@v5
+              with:
+                  python-version: '3.12'
+
+            - run: python -m pip install --no-compile -r iac/lambdas/procesar_cv/requirements.txt --target iac/lambdas/procesar_cv
+
+            - run: terraform -chdir=iac/terraform init -backend-config="bucket=${{vars.TF_STATE_BUCKET}}" -backend-config="region=${{vars.AWS_REGION}}" -backend-config="key=reclutamiento-minero/$AMBIENTE/terraform.tfstate"
+            - run: terraform -chdir=iac/terraform apply -input=false -auto-approve $TF_VARS
+            - run: terraform -chdir=iac/terraform destroy -input=false -auto-approve $TF_VARS
+
+            - name: Borrar las copias de respaldos en la region secundaria
+              run: |
+                  for arn in $(aws rds describe-db-instance-automated-backups --region sa-east-1 --query "DBInstanceAutomatedBackups[?DBInstanceIdentifier=='minero-$AMBIENTE-postgres'].DBInstanceAutomatedBackupsArn" --output text); do
+                      aws rds delete-db-instance-automated-backup --region sa-east-1 --db-instance-automated-backups-arn "$arn"
+                  done
