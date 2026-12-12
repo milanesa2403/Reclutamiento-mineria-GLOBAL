@@ -61,8 +61,10 @@ resource "tls_self_signed_cert" "alb" {
   validity_period_hours = 8760
   allowed_uses          = ["key_encipherment", "digital_signature", "server_auth"]
 
+  dns_names = [aws_lb.main.dns_name]
+
   subject {
-    common_name  = "${local.name}-alb"
+    common_name  = aws_lb.main.dns_name
     organization = "Reclutamiento Minero G3"
   }
 }

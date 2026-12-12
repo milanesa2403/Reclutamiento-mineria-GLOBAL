@@ -117,6 +117,14 @@ resource "aws_security_group" "lambda" {
     cidr_blocks = [var.vpc_cidr]
   }
 
+  egress {
+    description     = "HTTPS hacia S3 por el endpoint Gateway"
+    from_port       = 443
+    to_port         = 443
+    protocol        = "tcp"
+    prefix_list_ids = [aws_vpc_endpoint.s3.prefix_list_id]
+  }
+
   tags = {
     Name = "${local.name}-lambda-sg"
   }

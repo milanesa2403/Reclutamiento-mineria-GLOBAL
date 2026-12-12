@@ -114,7 +114,7 @@ jobs:
     Publicar-Infraestructura:
         runs-on: ubuntu-latest
         needs: [Probar-Backend, Construir-Frontend, Validar-Infraestructura, Aprobar-Produccion]
-        if: ${{!cancelled() && !failure() && github.event_name == 'push' && (github.ref == 'refs/heads/development' || startsWith(github.ref, 'refs/heads/releases/') || github.ref == 'refs/heads/main')}}
+        if: ${{!cancelled() && !failure() && github.event_name == 'push' && (startsWith(github.ref, 'refs/heads/releases/') || github.ref == 'refs/heads/main')}}
         environment: ${{github.ref == 'refs/heads/main' && 'prod' || startsWith(github.ref, 'refs/heads/releases/') && 'qa' || 'dev'}}
         permissions:
             contents: read
