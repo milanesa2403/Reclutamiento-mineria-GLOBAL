@@ -171,9 +171,7 @@ Todo corre en `us-east-2`, en dos zonas de disponibilidad.
 - **Seguridad y monitoreo:** llaves KMS con rotación, CloudTrail, Flow Logs, alarmas de CloudWatch con aviso por correo (SNS) y un dashboard. No hay NAT Gateway; los endpoints de S3 y Secrets Manager mantienen ese tráfico dentro de la VPC.
 - **Autenticación:** Amazon Cognito.
 
-![Arquitectura](docs/Diagrama.png)
-
-> **Captura pendiente:** guardar el diagrama de arquitectura en `docs/arquitectura.png`. No existe en el repositorio.
+![Arquitectura](docs/capturas/Diagrama.png)
 
 ### Ambientes
 
@@ -230,11 +228,11 @@ terraform -chdir=iac/terraform validate
 - **Restaurar Base de Datos en Zona B** (`restaurar-bd.yml`): ejecución manual. La acción `restaurar` crea una base nueva en la zona B desde el último respaldo y apunta la aplicación a ella. La acción `volver` regresa a la principal. Antes hay que poner la variable `RESTAURAR_BD` del repositorio en el mismo valor que la acción.
 
 ## Capturas de pantalla
+> **Página de inicio**
+![Inicio](docs/capturas/Inicio.png)
 
-El repositorio no incluye capturas de la aplicación. Guardarlas en `docs/capturas/` y reemplazar estos marcadores:
+> **Página de convocatorias**
+![Convocatorias](docs/capturas/Convocatorias.png)
 
-> **Captura pendiente:** página de inicio, `docs/capturas/inicio.png`.
->
-> **Captura pendiente:** listado de convocatorias, `docs/capturas/convocatorias.png`.
->
-> **Captura pendiente:** panel de postulantes de la empresa, `docs/capturas/postulantes.png`.
+> **Página panel de postulantes desde vista empresa**
+![Postulantes](docs/capturas/Postulantes.png)
