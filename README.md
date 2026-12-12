@@ -236,3 +236,6 @@ terraform -chdir=iac/terraform validate
 
 > **Página panel de postulantes desde vista empresa**
 ![Postulantes](docs/capturas/Postulantes.png)
+
+> **Demostración capturas**
+https://docs.google.com/document/d/1wOBOwFpYr5dk0A8fG4pXWS7FR_C5MtSA/edit
